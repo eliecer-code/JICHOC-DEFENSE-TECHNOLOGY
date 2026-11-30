@@ -37,3 +37,11 @@ La imagen de portada se generó para este prototipo y representa una arquitectur
 SHIELD recorre fichas escritas previamente. INTELLIGENCE ofrece documentos ficticios, una consulta preparada por fuente y vistas de relaciones, comparación e informe. El Lab compara capacidad y demanda en unidades arbitrarias. El núcleo científico muestra la documentación y el TRL como pendientes. Consulta [los insumos requeridos de JICHOC](SCIENTIFIC_DEPENDENCIES.md).
 
 Se aplicaron Ponytail para acotar dependencias, Impeccable para la composición y revisión visual, y Emil Design Engineering a la interacción. Trail Code 0.29.0 se usó para indexar únicamente el código local con telemetría desactivada y consultar sus relaciones. La configuración de entrega usa React, TypeScript, Vite y CSS/WAAPI, con SVG para gráficos y Playwright para pruebas. [Trail Code](https://trailhq.com/trail-code)
+
+## Verificación de entrega
+
+`npm run build` completó el chequeo de TypeScript y la compilación. Playwright pasó 26 de 26 pruebas en Chromium a 1920 × 1080 y 3840 × 2160. Cubrió navegación y foco, pantalla completa, reinicios, consultas y fuentes, límites del laboratorio, fallback WebGL y un contexto limpio con tráfico externo bloqueado. Guardamos [ocho capturas de navegador](artifacts/screenshots/) de los cuatro capítulos principales. Una comprobación adicional a 1366 × 768 recorrió los doce capítulos, verificó la ausencia de desbordamiento horizontal y comprobó la introducción y su cancelación al activar movimiento reducido. La consola no mostró errores en ese recorrido.
+
+La compilación informa 76,37 kB gzip para el JavaScript inicial y 132,64 kB gzip para el bloque diferido de Three.js. Vite avisa que este segundo bloque supera 500 kB antes de gzip. Se carga al entrar en SHIELD en modo 3D. El análisis mecánico de Impeccable devolvió cero hallazgos.
+
+Las pruebas se hicieron en Chromium sin interfaz visible. Pendientes para la presentación institucional: equipo y proyector reales, ensayo sostenido, comprobación de accesibilidad en sala y revisión de material y marca autorizados por JICHOC. [Plan actualizado](IMPLEMENTATION_PLAN.md)

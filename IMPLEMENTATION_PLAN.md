@@ -11,7 +11,7 @@
 | 4. Desarrollo conceptual | Tres demostradores implementados con datos preparados. |
 | 5. Experiencia audiovisual | Portada local, introducción voluntaria, transiciones breves y maqueta con alternativa 2D. |
 | 6. Información autorizada | Pendiente de documentación científica y autorización de uso. |
-| 7. QA y reunión | Verificación automatizada y visual de V0.1. Quedan por realizar el ensayo en el equipo de destino y la revisión de sala. |
+| 7. QA y reunión | Compilación, 26 pruebas Playwright y ocho capturas 1080p/4K completadas. Quedan por realizar el ensayo en el equipo de destino y la revisión de sala. |
 
 ## Resumen ejecutivo
 
