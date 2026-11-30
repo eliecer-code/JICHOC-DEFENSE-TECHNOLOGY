@@ -30,7 +30,7 @@ Presentación presencial, navegador de escritorio, pantalla 16:9 a 1920 × 1080 
 
 ## Evidencia disponible y análisis del documento
 
-Única fuente sobre JICHOC/OSRF: requisitos aportados en la conversación. Inspección inicial del directorio: vacío; no se entregaron PDF institucional, artículo, ecuaciones, código, experimentos, identidad corporativa ni activos. Este análisis corresponde al brief, no a una auditoría de un modelo o documento científico separado.
+La presentación se apoya en el anteproyecto de JICHOC y en el documento complementario «OSRF+IA SHIELD INTELLIGENCE». El anteproyecto define el alcance de los demostradores y documenta una propuesta de investigación. La especificación matemática, el código del modelo y los resultados experimentales siguen pendientes. [Inventario de fuentes](CONTENT_INVENTORY.md)
 
 Confirmado por el brief: empresa y destinatario de la presentación; dos líneas propuestas; carácter conceptual de la primera versión; necesidad de funcionar offline y mantener trazabilidad. Desconocido: fundamento OSRF, implementación existente, madurez, variables, restricciones, resultados y capacidades verificadas. No hay base para atribuir precisión, latencia, alcance, ventajas comparativas, validación científica o un TRL.
 

@@ -1,10 +1,15 @@
-# JICHOC Technology Center — Concept Prototype V0.1
+# JICHOC DEFENSE TECHNOLOGY — Immersive Scientific Experience
 
-Presentación institucional local en español para JICHOC CONSULTORÍA S.A.S. Reúne doce capítulos, tres demostradores conceptuales y un motor de presentación para el expositor.
+Presentación institucional interactiva en español para **JICHOC CONSULTORÍA S.A.S.**, orientada a la presentación ante el Departamento de Comunicaciones **CEDE6** del Ejército Nacional de Colombia. Implementada en la rama `feature/immersive-jichoc-experience` con **9 capítulos**, **28 escenas**, motor dual (**Modo Presentación** y **Modo Exploración**), **6 mundos tridimensionales procedurales en Three.js** bajo demanda con alternativa 2D SVG completa y **demostradores conceptuales locales** con funcionamiento 100 % offline.
 
-## Ejecución local
+> **Alcance científico y documental:** Este proyecto expone una propuesta de I+D+i en versión preliminar conceptual basada en `JICHOC_Anteproyecto_OSRF_SHIELD_INTELLIGENCE .docx` (fuente rectora). No presenta productos certificados, capacidades operativas demostradas, ecuaciones de OSRF ni resultados experimentales reales.
 
-Requiere Node.js 22.12 o superior y npm. Instala y compila antes de la reunión.
+---
+
+## Requisitos e instalación
+
+- **Node.js 22.12+** y **npm**.
+- Sin conexión a internet requerida una vez compilada (`dist/` incluye todas las fuentes WOFF2 locales, lógica, estilos y geometrías 3D).
 
 ```powershell
 npm ci
@@ -12,36 +17,70 @@ npm run build
 npm start
 ```
 
-Abre [la presentación local](http://127.0.0.1:4173/). Para presentar en un equipo con Node.js, basta trasladar `dist/` y `scripts/serve.mjs` conservando sus rutas relativas y ejecutar `node scripts/serve.mjs --port 4173` desde el directorio de entrega. El servidor estático escucha solo en el equipo local. Las fuentes, la imagen y la maqueta funcionan con internet desconectado.
+Abrir en el navegador: `http://127.0.0.1:4173/`.
 
-Durante el desarrollo usa `npm run dev`. En una estación de pruebas, instala Chromium una vez con `npx playwright install chromium`, compila y ejecuta `npm test`.
+Para ejecutar las pruebas automatizadas (requiere Chromium de Playwright instalado una vez con `npx playwright install chromium`):
 
-## Controles de exposición
+```powershell
+npm test
+```
 
-Usa las flechas para avanzar o retroceder, Home y End para ir a los extremos, y F para activar pantalla completa. Cada capítulo admite un enlace directo como `/#06`. El menú permite saltar a cualquier escena o reiniciar la presentación. Los demostradores conservan su estado durante la sesión y se pueden reiniciar por separado. El ajuste de movimiento reducido respeta la preferencia del sistema.
+---
 
-## Estructura y contenidos
+## Instrucciones para ejecutar en otro computador (Offline)
 
-| Ruta | Propósito |
+1. En el computador de origen (ya compilado), verifique que exista la carpeta `dist/` generada por `npm run build`.
+2. Copie únicamente la carpeta `dist/` y el archivo `scripts/serve.mjs` a una carpeta del computador destino manteniendo la estructura:
+   ```text
+   jichoc-entrega/
+   ├─ dist/
+   └─ scripts/
+      └─ serve.mjs
+   ```
+3. En el computador destino (con Node.js 22+ instalado y **sin necesidad de internet ni `node_modules`**), abra una terminal dentro de `jichoc-entrega/` y ejecute:
+   ```powershell
+   node scripts/serve.mjs --port 4173
+   ```
+4. Abra Chrome o Microsoft Edge en `http://127.0.0.1:4173/`.
+5. Para máxima seguridad de sala, `serve.mjs` escucha exclusivamente en `127.0.0.1`, restringe el acceso únicamente al contenido de `dist/` y aplica `Content-Security-Policy: default-src 'self'`.
+
+---
+
+## Controles del expositor
+
+- **Modalidades:** conmutador superior entre **Presentación** (pantalla fija por escena) y **Exploración** (scroll narrativo con riel de capítulos y aislamiento de rueda 3D).
+- **Teclado en Presentación:**
+  - `→` / `Espacio`: avanzar de escena (cuando el foco no esté en un botón, input o slider).
+  - `←`: retroceder de escena.
+  - `Home` / `End`: ir a la escena 01 o 28.
+  - `M`: abrir o cerrar el **Índice** completo (9 capítulos / 28 escenas).
+  - `T`: ir directamente al **JICHOC Technology Center** (Escena 21) con botón de retorno a la escena de origen.
+  - `N`: mostrar u ocultar las **Notas de ensayo** privadas del expositor (ocultas por defecto).
+  - `F`: alternar pantalla completa.
+  - `R`: reiniciar el estado de la escena actual.
+  - `Esc`: cerrar diálogos/notas o liberar el zoom 3D en modo Exploración.
+- **Accesibilidad y degradación:** conmutador manual **Movimiento reducido** (además de respetar `prefers-reduced-motion: reduce`) y conmutador **Modo 3D / Modo 2D** con respaldo automático ante ausencia o pérdida de contexto WebGL.
+
+---
+
+## Estructura del código
+
+| Ruta | Responsabilidad |
 |---|---|
-| `src/App.tsx` | Estado de presentación, teclado, capítulos y controles. |
-| `src/content.ts` | Textos, estados de procedencia y datos sintéticos. |
-| `src/Editorial.tsx`, `src/Demos.tsx` | Escenas editoriales y demostradores. |
-| `src/Model.tsx` | Maqueta ficticia Three.js con carga bajo demanda. |
-| `src/styles/` | Tokens, tipografía, retículas, transiciones y adaptación. |
-| `public/`, `design/compositions/` | Fuentes locales, imagen conceptual y composiciones de referencia. |
-| `tests/`, `artifacts/screenshots/` | Pruebas y capturas de navegador. |
+| `src/App.tsx` | Motor dual (Presentación / Exploración), atajos de teclado, foco, hash `#01`–`#28` y estado global. |
+| `src/content/` | Contratos tipados (`types.ts`), las 28 escenas centralizadas (`scenes.ts`) y fixtures sintéticos (`fixtures.ts`). |
+| `src/motion/motion.ts` | Sistema global de movimiento con GSAP (`ScrollTrigger`, `Flip`) y revelación progresiva SVG. |
+| `src/three/` | `Stage3D.tsx` (cámara orbital acotada, raycasting, limpieza GPU) y mundos procedurales (`src/three/worlds/`). |
+| `src/scenes/` | Implementación modular de los 9 capítulos (`Chapter01Opening.tsx` .. `Chapter09Cooperation.tsx`). |
+| `src/components/` | `PresenterChrome.tsx`, `SceneChrome.tsx`, `LazyStage3D.tsx`, `Fallbacks2D.tsx`, `SceneErrorBoundary.tsx`. |
+| `src/styles/` | `tokens.css`, `global.css`, `scenes.css`, `demos.css`. |
+| `public/fonts/` | Fuentes locales `Space Grotesk`, `Inter` e `IBM Plex Mono` con licencias `OFL`. |
+| `tests/presentation.spec.ts` | Suite Playwright en 1080p, 1366×768, 720p y 390×844. |
 
-La imagen de portada se generó para este prototipo y representa una arquitectura ficticia. Las licencias OFL y la procedencia de IBM Plex están en `public/fonts/`.
+## Documentación del proyecto
 
-SHIELD recorre fichas escritas previamente. INTELLIGENCE ofrece documentos ficticios, una consulta preparada por fuente y vistas de relaciones, comparación e informe. El Lab compara capacidad y demanda en unidades arbitrarias. El núcleo científico muestra la documentación y el TRL como pendientes. Consulta [los insumos requeridos de JICHOC](SCIENTIFIC_DEPENDENCIES.md).
-
-Se aplicaron Ponytail para acotar dependencias, Impeccable para la composición y revisión visual, y Emil Design Engineering a la interacción. Trail Code 0.29.0 se usó para indexar únicamente el código local con telemetría desactivada y consultar sus relaciones. La configuración de entrega usa React, TypeScript, Vite y CSS/WAAPI, con SVG para gráficos y Playwright para pruebas. [Trail Code](https://trailhq.com/trail-code)
-
-## Verificación de entrega
-
-`npm run build` completó el chequeo de TypeScript y la compilación. Playwright pasó 26 de 26 pruebas en Chromium a 1920 × 1080 y 3840 × 2160. Cubrió navegación y foco, pantalla completa, reinicios, consultas y fuentes, límites del laboratorio, fallback WebGL y un contexto limpio con tráfico externo bloqueado. Guardamos [ocho capturas de navegador](artifacts/screenshots/) de los cuatro capítulos principales. Una comprobación adicional a 1366 × 768 recorrió los doce capítulos, verificó la ausencia de desbordamiento horizontal y comprobó la introducción y su cancelación al activar movimiento reducido. La consola no mostró errores en ese recorrido.
-
-La compilación informa 76,37 kB gzip para el JavaScript inicial y 132,64 kB gzip para el bloque diferido de Three.js. Vite avisa que este segundo bloque supera 500 kB antes de gzip. Se carga al entrar en SHIELD en modo 3D. El análisis mecánico de Impeccable devolvió cero hallazgos.
-
-Las pruebas se hicieron en Chromium sin interfaz visible. Pendientes para la presentación institucional: equipo y proyector reales, ensayo sostenido, comprobación de accesibilidad en sala y revisión de material y marca autorizados por JICHOC. [Plan actualizado](IMPLEMENTATION_PLAN.md)
+- [Matriz de 28 escenas y fuentes](CONTENT_MATRIX.md)
+- [Inventario de contenidos y 64 imágenes externas excluidas](CONTENT_INVENTORY.md)
+- [Informe de QA y mediciones reales de rendimiento](QA_PERFORMANCE_REPORT.md)
+- [Dependencias científicas pendientes](SCIENTIFIC_DEPENDENCIES.md)
+- [Arquitectura técnica](ARCHITECTURE.md) · [Dirección artística](DESIGN.md) · [Plan de implementación](IMPLEMENTATION_PLAN.md)

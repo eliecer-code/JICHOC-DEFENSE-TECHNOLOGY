@@ -1,17 +1,16 @@
-# Plan para aprobación — JICHOC DEFENSE TECHNOLOGY
+# Plan de implementación — JICHOC DEFENSE TECHNOLOGY
 
-30 de noviembre de 2026 · El usuario aprobó el plan e inició la implementación local V0.1. El alcance restante se registra a continuación.
+30 de noviembre de 2026 · Rama `feature/immersive-jichoc-experience`: implementación integral completada sobre la base V0.1, alineada con el anteproyecto de 13 páginas y verificada con `tsc --noEmit`, `vite build`, Trail Code y `36/36` pruebas Playwright en 4 resoluciones.
 
-| Fase | Estado V0.1 |
+| Fase | Estado actual (`feature/immersive-jichoc-experience`) |
 |---|---|
-| 0. Discovery | Completada con el brief y el inventario inicial. |
-| 1. Dirección artística | Completada para la identidad provisional. Manual de marca pendiente. |
-| 2. Prototipado | Cuatro composiciones de referencia y doce escenas funcionales. |
-| 3. Arquitectura y estructura | Git, compilación, motor, contenidos y servidor local implementados. |
-| 4. Desarrollo conceptual | Tres demostradores implementados con datos preparados. |
-| 5. Experiencia audiovisual | Portada local, introducción voluntaria, transiciones breves y maqueta con alternativa 2D. |
-| 6. Información autorizada | Pendiente de documentación científica y autorización de uso. |
-| 7. QA y reunión | Compilación, 26 pruebas Playwright y ocho capturas 1080p/4K completadas. Quedan por realizar el ensayo en el equipo de destino y la revisión de sala. |
+| A. Auditoría | Completada: revisión de codebase V0.1, grafo Trail Code, anteproyecto de 13 págs. y clasificación de 64 imágenes de la referencia de 49 págs. |
+| B. Dirección artística y referencias | Completada: exploración en navegador de `gsap.com/showcase`, `format.obys.agency`, `scroll-driven-animations.style` y `sloshseltzer.com`; diseño editorial con paleta `#070D16` / `#142436` / `#326D93` / `#83B8D8` / `#A5B9CA` / `#F1F5F9` y fuentes locales `Space Grotesk`, `Inter` e `IBM Plex Mono`. |
+| C. Infraestructura y contenidos | Completada: motor dual (Presentación y Exploración), control por teclado con guardas, índice de 28 escenas, notas de ensayo ocultas por defecto y contenido centralizado en `src/content/`. |
+| D. Experiencias 3D y movimiento | Completada: `Stage3D.tsx` diferido bajo demanda, 6 módulos procedurales Three.js con equivalentes SVG 2D completos y sistema GSAP (`Flip`, `ScrollTrigger`, trazado SVG). |
+| E. Integración narrativa (28 escenas) | Completada: Capítulos 01–09 (Escenas 01–28) y demostradores conceptuales (SHIELD, INTELLIGENCE, Simulation Lab, Technology Center). |
+| F. Auditoría QA, Trail y revisión visual | Completada: 36/36 pruebas Playwright en `1920×1080`, `1366×768`, `1280×720` y `390×844`; auditoría de capturas reales con Impeccable y correcciones aplicadas. |
+| G. Información científica autorizada | Pendiente de entrega por JICHOC (formulación matemática OSRF, código reproducible, datasets y TRL). Ver [SCIENTIFIC_DEPENDENCIES.md](SCIENTIFIC_DEPENDENCIES.md). |
 
 ## Resumen ejecutivo
 

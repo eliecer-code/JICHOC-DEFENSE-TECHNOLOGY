@@ -1,12 +1,12 @@
-# Arquitectura propuesta — JICHOC DEFENSE TECHNOLOGY
+# Arquitectura implementada — JICHOC DEFENSE TECHNOLOGY
 
-Estado al 30 de noviembre de 2026. La V0.1 implementa el stack aprobado para una presentación conceptual. Las alternativas y presupuestos de este documento conservan el contexto del plan.
+Estado al 30 de noviembre de 2026 (`feature/immersive-jichoc-experience`).
 
 ## Decisión principal
 
-Usar React + TypeScript + Vite, CSS con variables y módulos, SVG para gráficos sencillos y estado local. Añadir Three.js, cargado bajo demanda, únicamente para el entorno ficticio de SHIELD aprobado en storyboard. Playwright será dependencia de desarrollo. Mantener CSS/WAAPI como base de movimiento; no incorporar inicialmente Motion ni GSAP. Todas son decisiones propuestas, sujetas a aprobación del plan.
+Se conserva React 19.3 + TypeScript + Vite sobre la base V0.1 (siguiendo Ponytail para evitar reescribir el proyecto en Astro o sumar reconcilers redundantes como R3F/React Flow). Se incorpora únicamente **GSAP 3.15.1** (`gsap.com/standard-license`, Standard 'no charge' license) para secuencias de apertura, `Flip` y revelación SVG, junto con **Three.js 0.187.0** cargado de forma diferida (`React.lazy`) a través de un único componente contenedor reutilizable (`src/three/Stage3D.tsx`) y 6 mundos procedurales (`src/three/worlds/`).
 
-No utilizar backend, base de datos, autenticación, APIs de IA, servicios de detección ni conexiones con sensores. El servidor local que entrega archivos estáticos no procesará información de negocio. No incluir publicación automática.
+No existen backend, bases de datos, autenticación, llamadas a APIs de IA, sensores reales ni peticiones CDN en tiempo de ejecución. `scripts/serve.mjs` sirve exclusivamente `dist/` en `127.0.0.1` con CSP `default-src 'self'`.
 
 ## Comparación del stack
 

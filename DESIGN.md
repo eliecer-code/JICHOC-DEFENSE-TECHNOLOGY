@@ -1,6 +1,13 @@
 # Dirección artística y movimiento
 
-Estado: tres propuestas para aprobación; identidad provisional. Investigación: 30 de noviembre de 2026. No se ha diseñado ni programado una interfaz final. Ver alcance en [PRODUCT.md](PRODUCT.md) y composición por capítulo en [STORYBOARD.md](STORYBOARD.md).
+Estado actualizado al 30 de noviembre de 2026 (`feature/immersive-jichoc-experience`). Identidad provisional de JICHOC DEFENSE TECHNOLOGY hasta recibir manual de marca definitivo. Sistema implementado mediante design tokens en `src/styles/tokens.css`: `#070D16` (fondo principal), `#142436` (fondo secundario), `#326D93` (azul tecnológico), `#83B8D8` (azul claro), `#A5B9CA` (gris acero), `#F1F5F9` (blanco editorial en escenas claras de contraste) y fuentes locales `Space Grotesk`, `Inter` e `IBM Plex Mono` (`SIL OFL 1.1`).
+
+### Inspección visual en navegador de referencias de movimiento (30 de noviembre de 2026)
+
+Se exploraron interactivamente en el navegador `https://gsap.com/showcase/` (incluyendo `https://format.obys.agency`), `https://scroll-driven-animations.style/` y `https://sloshseltzer.com/`, transfiriendo únicamente principios de composición y movimiento (sin copiar código, marcas ni activos):
+- **Alternancia tonal de capítulos y divisores editoriales** (`gsap.com/showcase`): contraste deliberado entre escenas oscuras de inmersión (`#070D16` / `#142436`) y escenas claras de lectura analítica (`#F1F5F9`).
+- **Determinismo 1:1 y riel sticky en modo Exploración** (`scroll-driven-animations.style`, `format.obys.agency`): el usuario conserva control total del ritmo sin secuencias bloqueantes; el riel sticky mantiene orientación constante y las notas del expositor permanecen en un cajón opcional fuera de escena.
+- **Foco 3D con tipografía y controles en DOM accesible** (`sloshseltzer.com` reinterpretado con rigor de accesibilidad): los objetos tridimensionales protagonizan la escena mientras titulares, datos y controles permanecen en DOM nítido y navegable por teclado.
 
 ## Tesis de diseño
 
@@ -98,6 +105,8 @@ En 4K se conserva el campo visual y se duplica la resolución física cuando el 
 - Las visualizaciones de continuidad de servicios se titulan “Escenario ilustrativo independiente de OSRF”. Las variables y reglas aritméticas se explican junto al control, con valores ficticios, sin reclamar poder predictivo.
 
 ## Composición y lenguaje de interfaz
+
+Las rutas de producto usan un selector de tres filas y una sola explicación visible. El expositor puede profundizar cambiando de etapa o abrir el demostrador correspondiente. La procedencia y el estado aparecen juntos al pie de cada escena. Los avisos relevantes se mantienen como notas de texto y las barras de navegación reservan el énfasis para el control activo.
 
 Una tesis dominante por vista. Alternar fondo y topología cuando cambia la función narrativa, manteniendo anclas comunes. Separar por espacio y filetes antes que por tarjetas. Solo usar una caja cuando represente un objeto manipulable, documento o panel de tarea.
 

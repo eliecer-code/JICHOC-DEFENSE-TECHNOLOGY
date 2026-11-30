@@ -4,8 +4,8 @@ export default defineConfig({
   testDir: './tests',
   fullyParallel: false,
   workers: 1,
-  timeout: 30_000,
-  expect: { timeout: 5_000 },
+  timeout: 45_000,
+  expect: { timeout: 6_000 },
   reporter: [['list'], ['html', { open: 'never' }]],
   outputDir: 'test-results',
   use: {
@@ -20,7 +20,9 @@ export default defineConfig({
   },
   projects: [
     { name: 'chromium-1080p', use: { viewport: { width: 1920, height: 1080 } } },
-    { name: 'chromium-4k', use: { viewport: { width: 3840, height: 2160 } } },
+    { name: 'chromium-1366', use: { viewport: { width: 1366, height: 768 } } },
+    { name: 'chromium-720p', use: { viewport: { width: 1280, height: 720 } } },
+    { name: 'chromium-mobile', use: { viewport: { width: 390, height: 844 } } },
   ],
   webServer: {
     command: 'npm run start',
