@@ -1,100 +1,99 @@
 @font-face {
-  font-family: "Space Grotesk";
-  src: url("/fonts/space-grotesk-latin-500-normal.woff2") format("woff2");
-  font-weight: 500;
+  font-family: "Sora";
+  src: url("/fonts/sora-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
-  font-family: "Space Grotesk";
-  src: url("/fonts/space-grotesk-latin-600-normal.woff2") format("woff2");
+  font-family: "Sora";
+  src: url("/fonts/sora-latin-600-normal.woff2") format("woff2");
   font-weight: 600;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
-  font-family: "Space Grotesk";
-  src: url("/fonts/space-grotesk-latin-700-normal.woff2") format("woff2");
+  font-family: "Sora";
+  src: url("/fonts/sora-latin-700-normal.woff2") format("woff2");
   font-weight: 700;
   font-style: normal;
   font-display: swap;
 }
-
 @font-face {
-  font-family: "Inter";
-  src: url("/fonts/inter-latin-400-normal.woff2") format("woff2");
+  font-family: "Manrope";
+  src: url("/fonts/manrope-latin-400-normal.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
-  font-family: "Inter";
-  src: url("/fonts/inter-latin-500-normal.woff2") format("woff2");
+  font-family: "Manrope";
+  src: url("/fonts/manrope-latin-500-normal.woff2") format("woff2");
   font-weight: 500;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
-  font-family: "Inter";
-  src: url("/fonts/inter-latin-600-normal.woff2") format("woff2");
+  font-family: "Manrope";
+  src: url("/fonts/manrope-latin-600-normal.woff2") format("woff2");
   font-weight: 600;
   font-style: normal;
   font-display: swap;
 }
-
 @font-face {
-  font-family: "IBM Plex Mono";
-  src: url("/fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2");
+  font-family: "JetBrains Mono";
+  src: url("/fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
-  font-family: "IBM Plex Mono";
-  src: url("/fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2");
+  font-family: "JetBrains Mono";
+  src: url("/fonts/jetbrains-mono-latin-500-normal.woff2") format("woff2");
   font-weight: 500;
   font-style: normal;
   font-display: swap;
 }
 
 :root {
-  /* Core brand & scientific palette (Section 8) */
-  --bg-primary: #070d16;
-  --bg-secondary: #142436;
-  --bg-elevated: #0e1b2b;
-  --accent-tech: #326d93;
-  --accent-light: #83b8d8;
-  --text-steel: #a5b9ca;
-  --text-editorial: #f1f5f9;
+  --font-display: "Sora", "Segoe UI", sans-serif;
+  --font-sans: "Manrope", "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", Consolas, monospace;
 
-  /* Light contrast surfaces for editorial & analysis scenes */
-  --bg-light: #f1f5f9;
-  --bg-light-alt: #e4ecf3;
-  --ink-dark: #070d16;
-  --ink-secondary: #2b455c;
-  --rule-dark: #253b50;
-  --rule-light: #c3d1de;
+  /* Escala tipográfica optimizada para exposición virtual y pantalla compartida */
+  --text-meta: clamp(0.88rem, 0.94vw, 0.96rem);
+  --text-sm: clamp(0.96rem, 1.04vw, 1.08rem);
+  --text-body: clamp(1.04rem, 1.15vw, 1.2rem);
+  --text-lead: clamp(1.12rem, 1.28vw, 1.34rem);
+  --text-sub: clamp(1.22rem, 1.48vw, 1.56rem);
+  --text-h2: clamp(1.24rem, 1.45vw, 1.52rem);
 
-  /* Contrast-verified semantic signals (synthetic / pending / known) */
-  --signal-amber-dark: #e0b26b;
-  --signal-amber-light: #875512;
-  --signal-known-dark: #83b8d8;
-  --signal-known-light: #1c5a80;
-
-  /* Typography */
-  --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
-  --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", Consolas, monospace;
-
-  /* Editorial grid & rhythm */
-  --pad-x: clamp(1.25rem, 4.8vw, 7.5rem);
-  --pad-y: clamp(1.5rem, 3.8vh, 4.5rem);
-  --measure: 64ch;
-
-  /* Motion tokens (Emil Design Engineering) */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
-  --dur-micro: 160ms;
-  --dur-ui: 280ms;
-  --dur-reveal: 520ms;
+
+  --bg: #050C14;
+  --surface: rgba(9, 20, 34, 0.9);
+  --surface-solid: #091422;
+  --fg: #F0F6FC;
+  --muted: #B8CBE0;
+  --accent: #68BBE3;
+  --accent-strong: #92D4F2;
+  --amber: #E49E52;
+  --rule: rgba(104, 187, 227, 0.24);
+  --rule-subtle: rgba(240, 246, 252, 0.14);
+  --shadow-soft: 0 18px 42px -12px rgba(2, 7, 14, 0.62);
+}
+
+[data-scene-theme="light"] {
+  --bg: #F3F7FB;
+  --surface: rgba(255, 255, 255, 0.94);
+  --surface-solid: #FFFFFF;
+  --fg: #0E2235;
+  --muted: #2C4359;
+  --accent: #18648D;
+  --accent-strong: #0E4D70;
+  --amber: #9E5A12;
+  --rule: rgba(14, 34, 53, 0.18);
+  --rule-subtle: rgba(14, 34, 53, 0.1);
+  --shadow-soft: 0 18px 36px -14px rgba(14, 34, 53, 0.16);
 }

@@ -1,202 +1,155 @@
 import { useEffect, useRef } from 'react';
-import { chapters, scenes } from '../content/scenes';
+import { blocks, scenes } from '../content/scenes';
 import type { SceneDef } from '../content/types';
 import { Icon } from './SceneChrome';
 
-export type PresentationMode = 'present' | 'explore';
-
-export function TopBar({
-  scene,
-  mode,
-  returnScene,
-  onSetMode,
-  onGoHome,
-  onGoTechCenter,
-  onReturnOrigin,
-  onOpenMenu,
-  menuButtonRef,
-}: {
-  scene: SceneDef;
-  mode: PresentationMode;
-  returnScene: number | null;
-  onSetMode: (mode: PresentationMode) => void;
-  onGoHome: () => void;
-  onGoTechCenter: () => void;
-  onReturnOrigin: () => void;
-  onOpenMenu: () => void;
-  menuButtonRef: React.RefObject<HTMLButtonElement | null>;
-}) {
+export function TopPerimeter({ scene }: { scene: SceneDef }) {
+  const isAmberStatus = scene.validationStatus === 'Pendiente' || scene.validationStatus === 'Ilustrativo';
   return (
-    <header className="topbar">
-      <div className="topbar-left">
-        <a
-          className="wordmark"
-          href="#01"
-          onClick={(e) => {
-            e.preventDefault();
-            onGoHome();
-          }}
-        >
-          JICHOC DEFENSE TECHNOLOGY <span>CEDE6 · Propuesta I+D+i</span>
-        </a>
-      </div>
-
-      <div className="topbar-center">
-        <span className="chapter-pill tabular">
-          Cap. {scene.chapterId} · {scene.chapterTitle}
-        </span>
-        <div className="mode-switch" role="group" aria-label="Modalidad de visualización">
-          <button
-            type="button"
-            aria-pressed={mode === 'present'}
-            onClick={() => onSetMode('present')}
-          >
-            <Icon kind="present" />
-            Presentación
-          </button>
-          <button
-            type="button"
-            aria-pressed={mode === 'explore'}
-            onClick={() => onSetMode('explore')}
-          >
-            <Icon kind="scroll" />
-            Exploración
-          </button>
-        </div>
-      </div>
-
-      <div className="topbar-right">
-        {returnScene !== null && (
-          <button type="button" className="btn-primary" onClick={onReturnOrigin}>
-            Volver a escena {scenes[returnScene]?.id}
-          </button>
-        )}
-        <button type="button" onClick={onGoTechCenter} aria-label="Ir al Technology Center">
-          <Icon kind="center" />
-          <span className="hide-mobile">Technology Center</span>
-        </button>
-        <button
-          ref={menuButtonRef}
-          type="button"
-          onClick={onOpenMenu}
-          aria-label="Índice"
-        >
-          <Icon kind="menu" />
-          Índice
-        </button>
-      </div>
+    <header className="perim-top" aria-label="Contexto de capítulo">
+      <span>{scene.blockId} · {scene.blockTitle}</span>
+      <span className={`perim-status ${isAmberStatus ? 'perim-status--amber' : ''}`}>
+        {scene.statusLabel}
+      </span>
     </header>
   );
 }
 
-export function BottomControls({
-  sceneIndex,
+export function BottomPerimeter({
+  scene,
   total,
-  reducedMotion,
-  systemReduced,
-  reducedGraphics,
+  returnScene,
   notesOpen,
+  reducedGraphics,
   isFullscreen,
+  menuButtonRef,
   onPrev,
   onNext,
-  onResetScene,
-  onToggleMotion,
-  onToggleGraphics,
+  onOpenMenu,
+  onGoTechCenter,
+  onReturnOrigin,
   onToggleNotes,
+  onToggleGraphics,
   onToggleFullscreen,
+  onResetScene,
 }: {
-  sceneIndex: number;
+  scene: SceneDef;
   total: number;
-  reducedMotion: boolean;
-  systemReduced: boolean;
-  reducedGraphics: boolean;
+  returnScene: number | null;
   notesOpen: boolean;
+  reducedGraphics: boolean;
   isFullscreen: boolean;
+  menuButtonRef: React.RefObject<HTMLButtonElement | null>;
   onPrev: () => void;
   onNext: () => void;
-  onResetScene: () => void;
-  onToggleMotion: () => void;
-  onToggleGraphics: () => void;
+  onOpenMenu: () => void;
+  onGoTechCenter: () => void;
+  onReturnOrigin: () => void;
   onToggleNotes: () => void;
+  onToggleGraphics: () => void;
   onToggleFullscreen: () => void;
+  onResetScene: () => void;
 }) {
-  const pct = ((sceneIndex + 1) / total) * 100;
+  const pct = ((scene.index + 1) / total) * 100;
+
   return (
-    <footer className="controls">
-      <div className="controls-left">
-        <div className="progress-wrap tabular" aria-label={`Escena ${sceneIndex + 1} de ${total}`}>
-          <span>
-            {String(sceneIndex + 1).padStart(2, '0')} / {total}
+    <>
+      <footer className="perim-bottom">
+        <div className="perim-meta">
+          <span className="perim-counter tabular">
+            {String(scene.index + 1).padStart(2, '0')} / {total}
           </span>
-          <div className="progress-track" aria-hidden="true">
-            <div className="progress-fill" style={{ width: `${pct}%` }} />
-          </div>
+          <span>{scene.source}</span>
         </div>
-      </div>
 
-      <div className="controls-center">
-        <button type="button" onClick={onResetScene} aria-label="Reiniciar escena">
-          <Icon kind="reset" />
-          <span className="hide-mobile">Reiniciar escena</span>
-        </button>
-        <button
-          type="button"
-          aria-pressed={notesOpen}
-          onClick={onToggleNotes}
-          aria-label="Notas de ensayo"
-        >
-          <Icon kind="notes" />
-          <span className="hide-mobile">Notas</span>
-        </button>
-        <button
-          type="button"
-          aria-pressed={reducedGraphics}
-          onClick={onToggleGraphics}
-        >
-          {reducedGraphics ? 'Modo 2D' : 'Modo 3D'}
-        </button>
-        <button
-          type="button"
-          aria-pressed={reducedMotion}
-          disabled={systemReduced}
-          title={systemReduced ? 'Activado por preferencia del sistema' : undefined}
-          onClick={onToggleMotion}
-        >
-          Movimiento reducido
-        </button>
-        <button
-          type="button"
-          onClick={onToggleFullscreen}
-          aria-label={isFullscreen ? 'Salir de pantalla completa' : 'Pantalla completa'}
-          title={isFullscreen ? 'Salir de pantalla completa (F)' : 'Pantalla completa (F)'}
-        >
-          <Icon kind="full" />
-        </button>
-      </div>
+        <nav className="micro-dock" aria-label="Controles de presentación">
+          {returnScene !== null && (
+            <>
+              <button type="button" className="btn-accent" onClick={onReturnOrigin}>
+                Volver a {scenes[returnScene]?.id}
+              </button>
+              <span className="dock-sep" aria-hidden="true" />
+            </>
+          )}
+          <button
+            type="button"
+            onClick={onPrev}
+            disabled={scene.index === 0}
+            aria-label="Escena anterior"
+            title="Anterior (←)"
+          >
+            <Icon kind="left" />
+          </button>
+          <button
+            type="button"
+            onClick={onNext}
+            disabled={scene.index === total - 1}
+            aria-label="Escena siguiente"
+            title="Siguiente (→ o Espacio)"
+          >
+            <Icon kind="right" />
+          </button>
+          <span className="dock-sep" aria-hidden="true" />
+          <button ref={menuButtonRef} type="button" onClick={onOpenMenu} aria-label="Índice" title="Índice (M)">
+            <Icon kind="menu" />
+            <span className="hide-mobile">Índice</span>
+          </button>
+          <button type="button" onClick={onGoTechCenter} aria-label="Technology Center" title="Technology Center (T)">
+            <Icon kind="center" />
+            <span className="hide-mobile">Centro</span>
+          </button>
+          <button type="button" aria-pressed={notesOpen} onClick={onToggleNotes} aria-label="Notas" title="Notas (N)">
+            <Icon kind="notes" />
+            <span className="hide-mobile">Notas</span>
+          </button>
+          <button
+            type="button"
+            aria-pressed={reducedGraphics}
+            onClick={onToggleGraphics}
+            aria-label={reducedGraphics ? 'Activar modo 3D' : 'Cambiar a modo 2D'}
+            title={reducedGraphics ? 'Cambiar a 3D' : 'Cambiar a 2D'}
+          >
+            <Icon kind="layers" />
+            <span className="hide-mobile">{reducedGraphics ? '2D' : '3D'}</span>
+          </button>
+          {scene.interactive && (
+            <button type="button" onClick={onResetScene} aria-label="Reiniciar escena" title="Reiniciar escena (R)">
+              <Icon kind="reset" />
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={onToggleFullscreen}
+            aria-label={isFullscreen ? 'Salir de pantalla completa' : 'Pantalla completa'}
+            title="Pantalla completa (F)"
+          >
+            <Icon kind="full" />
+          </button>
+        </nav>
+      </footer>
 
-      <div className="controls-right">
-        <button type="button" onClick={onPrev} disabled={sceneIndex === 0} aria-label="Anterior">
-          <Icon kind="left" />
-          Anterior
-        </button>
-        <button type="button" onClick={onNext} disabled={sceneIndex === total - 1} aria-label="Siguiente">
-          Siguiente
-          <Icon kind="right" />
-        </button>
+      <div className="micro-progress-track" aria-hidden="true">
+        <div className="micro-progress-fill" style={{ width: `${pct}%` }} />
       </div>
-    </footer>
+    </>
   );
 }
 
 export function ChapterDrawer({
   open,
   currentIndex,
+  reducedMotion,
+  systemReduced,
+  onToggleMotion,
   onClose,
   onSelectScene,
   onRestartPresentation,
 }: {
   open: boolean;
   currentIndex: number;
+  reducedMotion: boolean;
+  systemReduced: boolean;
+  onToggleMotion: () => void;
   onClose: () => void;
   onSelectScene: (index: number) => void;
   onRestartPresentation: () => void;
@@ -221,21 +174,21 @@ export function ChapterDrawer({
       }}
     >
       <div className="dialog-head">
-        <h2 id="index-dialog-title">Índice de capítulos y escenas (28)</h2>
+        <h2 id="index-dialog-title" className="t-h2">
+          Índice de bloques y escenas (15)
+        </h2>
         <button type="button" autoFocus onClick={onClose}>
           Cerrar
         </button>
       </div>
 
-      <div className="dialog-chapters">
-        {chapters.map((chapter) => (
-          <section key={chapter.id} className="dialog-chapter-group">
-            <h3>
-              Cap. {chapter.id} · {chapter.title}
-            </h3>
+      <div className="dialog-blocks">
+        {blocks.map((block) => (
+          <section key={block.id} className="dialog-block">
+            <h3>Bloque {block.id} · {block.title}</h3>
             <ol>
               {scenes
-                .filter((s) => s.chapterId === chapter.id)
+                .filter((s) => s.blockId === block.id)
                 .map((s) => (
                   <li key={s.id}>
                     <a
@@ -246,8 +199,8 @@ export function ChapterDrawer({
                         onSelectScene(s.index);
                       }}
                     >
-                      <span>{s.id}</span>
-                      {s.title}
+                      <span className="mono tabular t-accent">{s.id}</span>
+                      <span>{s.title}</span>
                     </a>
                   </li>
                 ))}
@@ -256,12 +209,22 @@ export function ChapterDrawer({
         ))}
       </div>
 
-      <div className="dialog-actions">
-        <button type="button" className="btn-primary" onClick={onRestartPresentation}>
-          Reiniciar presentación completa
-        </button>
-        <span className="mono" style={{ fontSize: '0.78rem', color: 'var(--text-steel)' }}>
-          Atajos: ← / → o Espacio navegar · F pantalla completa · M índice · T Technology Center · N notas · R reiniciar escena
+      <div className="dialog-foot">
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          <button type="button" className="btn-accent" onClick={onRestartPresentation}>
+            Reiniciar recorrido completo
+          </button>
+          <button
+            type="button"
+            aria-pressed={reducedMotion}
+            disabled={systemReduced}
+            onClick={onToggleMotion}
+          >
+            {reducedMotion ? 'Movimiento reducido: activo' : 'Movimiento reducido'}
+          </button>
+        </div>
+        <span className="t-meta t-muted">
+          Atajos: ← / → / Espacio navegar · M índice · T Centro · N notas · F pantalla completa · R reiniciar
         </span>
       </div>
     </dialog>
@@ -280,14 +243,18 @@ export function RehearsalNotes({
   if (!open) return null;
   return (
     <aside className="notes-drawer" aria-label="Notas de ensayo del expositor">
-      <div className="notes-drawer-head">
-        <strong>NOTAS DE ENSAYO · ESCENA {scene.id}</strong>
-        <button type="button" onClick={onClose} style={{ minHeight: '1.75rem', padding: '0.2rem 0.55rem' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+        <strong className="t-meta t-accent">
+          NOTAS DE ENSAYO · ESCENA {scene.id}
+        </strong>
+        <button type="button" onClick={onClose} style={{ padding: '5px 12px' }}>
           Ocultar
         </button>
       </div>
-      <p>{scene.presenterNotes}</p>
-      <p className="notes-source">Fuente documental: {scene.source} · Estado: {scene.validationStatus}</p>
+      <p className="t-body" style={{ margin: '0 0 12px' }}>{scene.presenterNotes}</p>
+      <p className="t-meta t-muted" style={{ margin: 0 }}>
+        Fuente: {scene.source} · Estado: {scene.validationStatus}
+      </p>
     </aside>
   );
 }

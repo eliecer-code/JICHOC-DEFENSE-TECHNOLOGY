@@ -2,7 +2,6 @@ import type * as THREE from 'three';
 
 export interface CameraPreset {
   id: string;
-  label: string;
   radius: number;
   theta: number;
   phi: number;

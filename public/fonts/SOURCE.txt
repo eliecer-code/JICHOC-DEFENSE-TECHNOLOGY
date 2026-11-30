@@ -1,18 +1,5 @@
-Local typography assets packaged for offline execution (no CDN or remote font calls).
+Fuentes locales SIL Open Font License 1.1 empaquetadas desde @fontsource para uso 100% offline en la Dirección B (Scientific Immersive Experience):
 
-1. Space Grotesk (@fontsource/space-grotesk 5.3.0)
-   Upstream: https://github.com/floriankarsten/space-grotesk
-   Included subsets: Latin normal weights 500, 600, 700 (woff2)
-   License: SIL Open Font License 1.1 (see OFL-Space-Grotesk.txt)
-
-2. Inter (@fontsource/inter 5.3.0)
-   Upstream: https://github.com/rsms/inter
-   Included subsets: Latin normal weights 400, 500, 600 (woff2)
-   License: SIL Open Font License 1.1 (see OFL-Inter.txt)
-
-3. IBM Plex Mono (@fontsource/ibm-plex-mono 5.3.0) & IBM Plex Sans (@fontsource/ibm-plex-sans 5.3.0)
-   Upstream: https://github.com/IBM/plex
-   Included subsets: IBM Plex Mono Latin 400 & 500 (woff2); IBM Plex Sans Latin 400 & 600 (woff2)
-   License: SIL Open Font License 1.1 (see OFL-IBM-Plex-Mono.txt, OFL-IBM-Plex-Sans.txt)
-
-Retrieved: 2026-11-30. Fontsource tarballs are stored only in .font-download/ outside src/ and public/.
+- Sora (400, 600, 700) — @fontsource/sora · LICENSE-sora.txt
+- Manrope (400, 500, 600) — @fontsource/manrope · LICENSE-manrope.txt
+- JetBrains Mono (400, 500) — @fontsource/jetbrains-mono · LICENSE-jetbrains-mono.txt

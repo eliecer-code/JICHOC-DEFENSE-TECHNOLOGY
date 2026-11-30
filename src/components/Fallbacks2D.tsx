@@ -1,148 +1,95 @@
-import type { LandscapeLayer } from '../content/fixtures';
-
-export function ReliefFallback2D({ unified = false }: { unified?: boolean }) {
+export function FallbackAndino2D() {
   return (
-    <svg viewBox="0 0 680 400" className="stage-3d-root" role="img" aria-label="Representación 2D del relieve abstracto y núcleo OSRF">
-      <rect width="680" height="400" fill="#070D16" />
-      <g stroke="#243B50" strokeWidth="1" fill="none">
-        {Array.from({ length: 10 }, (_, i) => (
-          <line key={`h-${i}`} x1="40" y1={40 + i * 36} x2="640" y2={40 + i * 36} />
-        ))}
-        {Array.from({ length: 12 }, (_, i) => (
-          <line key={`v-${i}`} x1={60 + i * 50} y1="30" x2={60 + i * 50} y2="370" />
-        ))}
-      </g>
-      <path d="M90 290 C180 210, 260 150, 340 165 C430 180, 500 110, 590 250 L590 320 L90 320 Z" fill="#142436" stroke="#326D93" strokeWidth="1.5" />
-      <path d="M130 275 C215 215, 290 175, 360 190 C440 205, 510 150, 560 245" fill="none" stroke="#83B8D8" strokeWidth="1.5" />
-      <ellipse cx="340" cy="185" rx="110" ry="42" fill="none" stroke="#83B8D8" strokeDasharray="5 5" />
-      {unified && (
-        <>
-          <circle cx="230" cy="160" r="24" fill="#142436" stroke="#83B8D8" />
-          <circle cx="450" cy="160" r="24" fill="#142436" stroke="#A5B9CA" />
-          <line x1="254" y1="160" x2="426" y2="160" stroke="#83B8D8" strokeWidth="1.4" />
-        </>
-      )}
-    </svg>
-  );
-}
-
-export function TerritoryFallback2D({ visible }: { visible: Record<LandscapeLayer['id'], boolean> }) {
-  return (
-    <svg viewBox="0 0 680 400" className="stage-3d-root" role="img" aria-label="Diagrama 2D por capas de entorno ficticio">
-      <rect width="680" height="400" fill="#070D16" />
-      {visible.environment && (
-        <g stroke="#253b50" strokeWidth="1" fill="none">
-          <rect x="60" y="50" width="560" height="300" strokeDasharray="4 6" />
-          <line x1="60" y1="200" x2="620" y2="200" />
-        </g>
-      )}
-      {visible.territory && (
-        <path d="M80 300 L210 210 L350 245 L490 170 L600 280 L600 325 L80 325 Z" fill="#142436" stroke="#326D93" strokeWidth="1.5" />
-      )}
-      {visible.civilInfra && (
-        <g fill="#326D93" stroke="#A5B9CA" strokeWidth="1">
-          <rect x="200" y="218" width="44" height="32" />
-          <rect x="330" y="232" width="52" height="24" />
-          <rect x="465" y="182" width="38" height="44" />
-        </g>
-      )}
-      {visible.abstractInfo && (
-        <g fill="none" stroke="#83B8D8" strokeWidth="1.4">
-          <path d="M222 218 L222 120 L356 120 L356 232" />
-          <path d="M356 120 L484 120 L484 182" />
-          <circle cx="222" cy="120" r="5" fill="#83B8D8" />
-          <circle cx="356" cy="120" r="5" fill="#83B8D8" />
-          <circle cx="484" cy="120" r="5" fill="#83B8D8" />
-        </g>
-      )}
-    </svg>
-  );
-}
-
-export function OsrfSculptureFallback2D({ selectedIndex }: { selectedIndex: number }) {
-  const labels = ['Matemáticas', 'Información', 'IA', 'Patrones', 'Visualización', 'Investigación'];
-  return (
-    <svg viewBox="0 0 640 380" className="stage-3d-root" role="img" aria-label="Esquema 2D de metáfora visual OSRF">
-      <rect width="640" height="380" fill="#070D16" />
-      <g transform="translate(320 190)">
-        {Array.from({ length: 14 }, (_, i) => (
+    <div className="stage-2d-fallback" aria-label="Representación bidimensional equivalente del relieve conceptual">
+      <svg viewBox="0 0 800 460" width="100%" style={{ maxWidth: 760 }} role="img" aria-label="Curvas de nivel conceptuales JICHOC">
+        {[0, 1, 2, 3, 4, 5, 6].map((i) => (
           <ellipse
             key={i}
-            rx={62 + i * 5}
-            ry={32 + i * 2}
+            cx={440 - i * 14}
+            cy={240 - i * 8}
+            rx={290 - i * 32}
+            ry={140 - i * 15}
             fill="none"
-            stroke="#326D93"
-            strokeOpacity={0.3 + i * 0.04}
-            transform={`rotate(${i * 12})`}
+            stroke="#68BBE3"
+            strokeOpacity={0.22 + i * 0.08}
+            strokeWidth="1.2"
           />
         ))}
-        {labels.map((label, i) => {
-          const ang = (i / labels.length) * Math.PI * 2 - Math.PI / 2;
-          const x = Math.cos(ang) * 145;
-          const y = Math.sin(ang) * 112;
-          const active = i === selectedIndex;
-          return (
-            <g key={label} transform={`translate(${x} ${y})`}>
-              <circle r={active ? 10 : 6} fill={active ? '#83B8D8' : '#142436'} stroke="#83B8D8" />
-              <text y="22" textAnchor="middle" fill={active ? '#F1F5F9' : '#A5B9CA'} fontSize="11" fontFamily="IBM Plex Mono, monospace">
-                {label}
-              </text>
-            </g>
-          );
-        })}
-      </g>
-    </svg>
+        <path d="M 110 290 C 260 150, 540 150, 710 265" fill="none" stroke="#68BBE3" strokeWidth="1.8" />
+        <path d="M 140 315 C 310 180, 560 190, 690 285" fill="none" stroke="#68BBE3" strokeOpacity="0.45" strokeWidth="1.2" />
+      </svg>
+    </div>
   );
 }
 
-export function CampusFallback2D({ wireframe = false }: { wireframe?: boolean }) {
+export function FallbackOsrf2D({ activeNode }: { activeNode: string }) {
   return (
-    <svg viewBox="0 0 640 380" className="stage-3d-root" role="img" aria-label="Maqueta arquitectónica ficticia en 2D">
-      <rect width="640" height="380" fill="#0B1624" />
-      <path d="M90 250 L320 140 L550 240 L320 350 Z" fill={wireframe ? 'none' : '#142436'} stroke="#326D93" strokeWidth="1.5" />
-      <path d="M180 215 L310 155 L440 205 L310 268 Z" fill={wireframe ? 'none' : '#26445C'} stroke="#83B8D8" strokeWidth="1.4" />
-      <path d="M180 215 L310 268 V188 L180 135 Z" fill={wireframe ? 'none' : '#1D3549'} stroke="#83B8D8" strokeWidth="1.4" />
-      <path d="M310 268 L440 205 V125 L310 188 Z" fill={wireframe ? 'none' : '#326D93'} stroke="#A5B9CA" strokeWidth="1.4" />
-      <path d="M180 135 L310 75 L440 125 L310 188 Z" fill={wireframe ? 'none' : '#83B8D8'} fillOpacity="0.28" stroke="#F1F5F9" strokeWidth="1.3" />
-    </svg>
+    <div className="stage-2d-fallback" aria-label="Esquema 2D equivalente del núcleo OSRF + IA">
+      <svg viewBox="0 0 840 440" width="100%" style={{ maxWidth: 800 }} role="img" aria-label="Relación conceptual OSRF + IA hacia SHIELD e INTELLIGENCE">
+        <circle cx="420" cy="220" r="118" fill="none" stroke="#68BBE3" strokeOpacity="0.35" strokeDasharray="5 5" />
+        <circle cx="420" cy="220" r="78" fill="#091422" stroke={activeNode === 'osrf' || activeNode === 'ia' ? '#68BBE3' : '#465E75'} strokeWidth="2" />
+        <text x="420" y="214" textAnchor="middle" fill="#F0F6FC" fontFamily="Sora, sans-serif" fontSize="22" fontWeight="600">OSRF + IA</text>
+        <text x="420" y="242" textAnchor="middle" fill="#E49E52" fontFamily="JetBrains Mono, monospace" fontSize="13">PENDIENTE</text>
+        <path d="M 342 220 C 260 220, 240 120, 150 120" fill="none" stroke="#68BBE3" strokeWidth="1.8" />
+        <path d="M 498 220 C 580 220, 600 120, 690 120" fill="none" stroke="#68BBE3" strokeWidth="1.8" />
+        <circle cx="150" cy="120" r="24" fill="#091422" stroke={activeNode === 'shield' ? '#92D4F2' : '#68BBE3'} strokeWidth="2" />
+        <text x="150" y="172" textAnchor="middle" fill="#F0F6FC" fontFamily="Sora, sans-serif" fontSize="16" fontWeight="600">OSRF SHIELD</text>
+        <circle cx="690" cy="120" r="24" fill="#091422" stroke={activeNode === 'intelligence' ? '#92D4F2' : '#68BBE3'} strokeWidth="2" />
+        <text x="690" y="172" textAnchor="middle" fill="#F0F6FC" fontFamily="Sora, sans-serif" fontSize="16" fontWeight="600">OSRF INTELLIGENCE</text>
+      </svg>
+    </div>
   );
 }
 
-export function Building4DFallback2D({ viewMode, timeStep }: { viewMode: string; timeStep: number }) {
-  const offset = viewMode === 'levels' || viewMode === 'layers' ? 22 : 0;
+export function FallbackShield2D({
+  activeMarker,
+  onSelectMarker,
+}: {
+  activeMarker: string;
+  onSelectMarker: (id: string) => void;
+}) {
+  const markers = [
+    { id: 'EV-01', x: 545, y: 175, col: '#68BBE3', label: 'EV-01 · Sintético' },
+    { id: 'EV-02', x: 260, y: 230, col: '#E49E52', label: 'EV-02 · Simulado' },
+    { id: 'EV-03', x: 455, y: 325, col: '#B8CBE0', label: 'EV-03 · Desconocido' },
+  ];
   return (
-    <svg viewBox="0 0 640 380" className="stage-3d-root" role="img" aria-label={`Esquema 2D del edificio civil ficticio en modo ${viewMode} y tiempo T${timeStep}`}>
-      <rect width="640" height="380" fill="#070D16" />
-      {[0, 1, 2].map((lvl) => (
-        <g key={lvl} transform={`translate(190 ${250 - lvl * (42 + offset)})`}>
-          <rect width="260" height="30" fill="#142436" stroke="#83B8D8" strokeWidth="1.3" />
-          <text x="12" y="20" fill="#F1F5F9" fontSize="12" fontFamily="IBM Plex Mono, monospace">
-            Nivel 0{lvl + 1} · T{timeStep}
-          </text>
-        </g>
-      ))}
-    </svg>
+    <div className="stage-2d-fallback" aria-label="Plano 2D equivalente del entorno ficticio SHIELD">
+      <svg viewBox="0 0 840 460" width="100%" style={{ maxWidth: 800 }} role="img" aria-label="Planta conceptual de terreno y complejo ficticio">
+        {[0, 1, 2, 3, 4].map((i) => (
+          <ellipse key={i} cx="410" cy="230" rx={330 - i * 48} ry={175 - i * 26} fill="none" stroke="#68BBE3" strokeOpacity="0.25" />
+        ))}
+        <rect x="355" y="195" width="150" height="78" fill="#102033" stroke="#68BBE3" strokeOpacity="0.55" />
+        <rect x="370" y="210" width="68" height="36" fill="#C6D8EA" fillOpacity="0.85" />
+        <rect x="448" y="218" width="42" height="38" fill="#C6D8EA" fillOpacity="0.65" />
+        {markers.map((m) => (
+          <g key={m.id} style={{ cursor: 'pointer' }} onClick={() => onSelectMarker(m.id)}>
+            <circle cx={m.x} cy={m.y} r={activeMarker === m.id ? 15 : 11} fill={m.col} fillOpacity="0.28" stroke={m.col} strokeWidth="2" />
+            <circle cx={m.x} cy={m.y} r="4.5" fill={m.col} />
+            <text x={m.x + 18} y={m.y + 5} fill="#F0F6FC" fontFamily="JetBrains Mono, monospace" fontSize="13.5">{m.label}</text>
+          </g>
+        ))}
+      </svg>
+    </div>
   );
 }
 
-export function TechCenterFallback2D() {
+export function Fallback4D2D({ timeStep, viewMode }: { timeStep: string; viewMode: string }) {
   return (
-    <svg viewBox="0 0 640 360" className="stage-3d-root" role="img" aria-label="Plano 2D de estaciones del Technology Center">
-      <rect width="640" height="360" fill="#070D16" />
-      <circle cx="320" cy="180" r="115" fill="none" stroke="#253B50" strokeDasharray="5 5" />
-      {[
-        [170, 110, 'SHIELD'],
-        [470, 110, 'INTELLIGENCE'],
-        [170, 250, 'SIMULATION LAB'],
-        [470, 250, 'RESEARCH CENTER'],
-      ].map(([x, y, label]) => (
-        <g key={String(label)} transform={`translate(${x} ${y})`}>
-          <rect x="-72" y="-22" width="144" height="44" fill="#142436" stroke="#83B8D8" />
-          <text textAnchor="middle" y="5" fill="#F1F5F9" fontSize="11" fontFamily="IBM Plex Mono, monospace">
-            {label}
-          </text>
-        </g>
-      ))}
-    </svg>
+    <div className="stage-2d-fallback" aria-label="Representación 2D equivalente de reconstrucción 4D">
+      <svg viewBox="0 0 580 360" width="100%" style={{ maxWidth: 540 }} role="img" aria-label="Capas espacio-temporales X Y Z T">
+        <line x1="60" y1="300" x2="520" y2="300" stroke="#0E2235" strokeWidth="1.4" />
+        <line x1="60" y1="300" x2="60" y2="40" stroke="#0E2235" strokeWidth="1.4" />
+        <rect x="96" y="220" width="388" height="48" fill="#18648D" fillOpacity="0.16" stroke="#18648D" />
+        <text x="114" y="249" fill="#0E2235" fontFamily="JetBrains Mono, monospace" fontSize="13.5">T0–T1 · Registro conocido (08:30–09:00)</text>
+        <rect x="96" y="148" width="388" height="48" fill="#DE9446" fillOpacity="0.2" stroke="#9E5A12" strokeDasharray="5 4" />
+        <text x="114" y="177" fill="#9E5A12" fontFamily="JetBrains Mono, monospace" fontSize="13.5">T2 · Brecha desconocida (09:17–09:35)</text>
+        <rect x="96" y="76" width="388" height="48" fill="#4A89B0" fillOpacity="0.16" stroke="#18648D" />
+        <text x="114" y="105" fill="#0E2235" fontFamily="JetBrains Mono, monospace" fontSize="13.5">T3–T4 · Interpolación y cierre (10:00)</text>
+        <text x="290" y="336" textAnchor="middle" fill="#2C4359" fontFamily="JetBrains Mono, monospace" fontSize="13">
+          VISTA {viewMode.toUpperCase()} · PASO {timeStep} · X, Y, Z × T
+        </text>
+      </svg>
+    </div>
   );
 }
