@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
 
 const PORT = 4174;
-const TOTAL_SCENES = 15;
+const TOTAL_SCENES = 9;
 const VIEWPORT = { width: 1920, height: 1080 };
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
@@ -20,7 +20,7 @@ function parseCliArgs() {
   const outPath =
     outIdx >= 0 && process.argv[outIdx + 1]
       ? resolve(process.cwd(), process.argv[outIdx + 1])
-      : resolve(projectRoot, 'JICHOC_Presentacion_OSRF_SHIELD_INTELLIGENCE_V2.pdf');
+      : resolve(projectRoot, 'artifacts/v3-comparison/JICHOC_Presentacion_Inmersiva_V3.pdf');
   return { compact, outPath };
 }
 
@@ -31,76 +31,56 @@ function getSceneViews(sceneNum, compact) {
 
   switch (sceneNum) {
     case 1:
-      return [{ label: 'Portada institucional', apply: async () => {} }];
+      return [{ label: 'Apertura JICHOC DEFENSE TECHNOLOGY', apply: async () => {} }];
     case 2:
       return [
+        { label: 'Portafolio tecnológico', apply: async () => {} },
         {
-          label: 'Registros dispersos',
+          label: 'Destacado OSRF SHIELD',
           apply: async (page) => {
-            await page.getByRole('button', { name: '1. Registros dispersos', exact: true }).click();
+            await page.getByRole('heading', { level: 2, name: 'OSRF SHIELD', exact: true }).hover();
           },
         },
         {
-          label: 'Estructurado por eje investigativo',
+          label: 'Destacado OSRF INTELLIGENCE',
           apply: async (page) => {
-            await page.getByRole('button', { name: '2. Estructurar por eje investigativo', exact: true }).click();
+            await page.getByRole('heading', { level: 2, name: 'OSRF INTELLIGENCE', exact: true }).hover();
           },
         },
       ];
     case 3:
-      return ['OE-01 · OSRF SHIELD', 'OE-02 · OSRF SHIELD', 'OE-03 · OSRF INTELLIGENCE', 'OE-04 · OSRF INTELLIGENCE', 'OE-05 · Cooperación CEDE6'].map(
-        (label, idx) => ({
-          label,
-          apply: async (page) => {
-            await page.locator('.objective-step').nth(idx).click();
-          },
-        }),
-      );
-    case 4:
-      return ['Núcleo OSRF', 'Inteligencia Artificial', 'OSRF SHIELD', 'OSRF INTELLIGENCE', 'Pendiente científico'].map(
-        (label) => ({
-          label,
-          apply: async (page) => {
-            await page.getByRole('button', { name: label, exact: true }).click();
-          },
-        }),
-      );
-    case 5:
-      return ['Etapa 01 · Observación', 'Etapa 02 · Protección RF', 'Etapa 03 · Plataformas UAV'].map((label, idx) => ({
+      return ['Núcleo OSRF + IA', 'OSRF SHIELD', 'OSRF INTELLIGENCE'].map((label) => ({
         label,
         apply: async (page) => {
-          await page.locator('.scene-content .pill-btn').nth(idx).click();
+          await page.getByRole('button', { name: label, exact: true }).click();
+        },
+      }));
+    case 4:
+      return [
+        { code: 'ETAPA 01', aria: 'ETAPA 01: Observación aérea y representación virtual' },
+        { code: 'ETAPA 02', aria: 'ETAPA 02: Tecnología de radiofrecuencia' },
+        { code: 'ETAPA 03', aria: 'ETAPA 03: Plataformas UAV' },
+      ].map(({ code, aria }) => ({
+        label: `OSRF SHIELD · ${code}`,
+        apply: async (page) => {
+          await page.getByRole('button', { name: aria, exact: true }).click();
+        },
+      }));
+    case 5:
+      return ['Vista panorámica', 'Complejo principal', 'Corredor topográfico', 'Perspectiva cenital'].map((label) => ({
+        label,
+        apply: async (page) => {
+          await page.getByRole('button', { name: label, exact: true }).click();
         },
       }));
     case 6:
-      return [
-        { id: 'EV-01', label: 'EV-01 · Sector Norte (Observado sintético)' },
-        { id: 'EV-02', label: 'EV-02 · Corredor Valle (Simulado ilustrativo)' },
-        { id: 'EV-03', label: 'EV-03 · Flanco Sur (Zona desconocida)' },
-      ].map(({ id, label }) => ({
+      return ['Tecnología de radiofrecuencia', 'Plataformas UAV'].map((label) => ({
         label,
         apply: async (page) => {
-          await page.getByRole('button', { name: id, exact: true }).click();
+          await page.getByRole('button', { name: label, exact: true }).click();
         },
       }));
     case 7:
-      return [
-        {
-          label: 'Etapa 2 · Radiofrecuencia (RF)',
-          apply: async (page) => {
-            await page.getByRole('button', { name: 'Etapa 2 · Radiofrecuencia (RF)', exact: true }).click();
-          },
-        },
-        {
-          label: 'Etapa 3 · Plataformas UAV',
-          apply: async (page) => {
-            await page.getByRole('button', { name: 'Etapa 3 · Plataformas UAV', exact: true }).click();
-          },
-        },
-      ];
-    case 8:
-      return [{ label: 'Validación y supervisión humana', apply: async () => {} }];
-    case 9:
       return [
         '01 · Observación inteligente',
         '02 · Reconocimiento de patrones',
@@ -111,89 +91,24 @@ function getSceneViews(sceneNum, compact) {
       ].map((label, idx) => ({
         label,
         apply: async (page) => {
-          await page.locator('.scene-content .pill-btn').nth(idx).click();
+          await page.locator('.pill-row .pill-btn').nth(idx).click();
         },
       }));
-    case 10:
+    case 8:
+      return [{ label: 'Simulación y reconstrucción espacio-temporal 4D (X · Y · Z · T)', apply: async () => {} }];
+    case 9:
       return [
-        {
-          label: 'DOC-01 + Consulta disponibilidad + Hipótesis A',
-          apply: async (page) => {
-            await page.getByRole('button', { name: 'DOC-01', exact: true }).click();
-            await page.getByRole('button', { name: '¿Qué información tenemos disponible?', exact: true }).click();
-            await page.getByRole('button', { name: 'Hipótesis A', exact: true }).click();
-          },
-        },
-        {
-          label: 'DOC-02 + Consulta hipótesis + Hipótesis B',
-          apply: async (page) => {
-            await page.getByRole('button', { name: 'DOC-02', exact: true }).click();
-            await page.getByRole('button', { name: '¿Qué hipótesis pueden formularse?', exact: true }).click();
-            await page.getByRole('button', { name: 'Hipótesis B', exact: true }).click();
-          },
-        },
-        {
-          label: 'DOC-03 + Consulta faltantes + Hipótesis C',
-          apply: async (page) => {
-            await page.getByRole('button', { name: 'DOC-03', exact: true }).click();
-            await page.getByRole('button', { name: '¿Qué información hace falta?', exact: true }).click();
-            await page.getByRole('button', { name: 'Hipótesis C', exact: true }).click();
-          },
-        },
-        {
-          label: 'DOC-01 + Recomendación del agente + Hipótesis C',
-          apply: async (page) => {
-            await page.getByRole('button', { name: 'DOC-01', exact: true }).click();
-            await page.getByRole('button', { name: '¿Cuál es la recomendación del agente?', exact: true }).click();
-            await page.getByRole('button', { name: 'Hipótesis C', exact: true }).click();
-          },
-        },
-      ];
-    case 11:
-      return [
-        ...['T0 08:30', 'T1 09:00', 'T2 09:18', 'T3 09:40', 'T4 10:00'].map((tLabel) => ({
-          label: `Vista 3D · ${tLabel}`,
-          apply: async (page) => {
-            await page.getByRole('button', { name: 'Vista 3D (X, Y, Z)', exact: true }).click();
-            await page.getByRole('button', { name: tLabel, exact: true }).click();
-          },
-        })),
-        {
-          label: 'Vista 2D Planta · Demanda 110 u / Capacidad 80 u',
-          apply: async (page) => {
-            await page.getByRole('button', { name: 'Vista 2D Planta', exact: true }).click();
-            await page.getByRole('button', { name: 'T2 09:18', exact: true }).click();
-            await page.getByLabel('Demanda del servicio').fill('110');
-          },
-        },
-      ];
-    case 12:
-      return [{ label: 'Cuatro estaciones del Technology Center', apply: async () => {} }];
-    case 13:
-      return ['F1 · Requisitos y riesgos', 'F2 · Especificación y diseño', 'F3 · Demostradores', 'F4 · Pruebas comparadas', 'F5 · Decisión de continuidad'].map(
-        (label, idx) => ({
-          label,
-          apply: async (page) => {
-            await page.locator('.scene-content svg g circle').nth(idx).click({ force: true });
-            await page.locator('.panel-float .t-h2').filter({ hasText: `F${idx + 1} ·` }).waitFor({ state: 'visible', timeout: 5_000 });
-          },
-        }),
-      );
-    case 14:
-      return [
-        'Meses 1–3 · Requisitos y riesgos',
-        'Meses 4–6 · Especificación y diseño',
-        'Meses 7–10 · Demostradores',
-        'Meses 11–14 · Evaluación controlada',
-        'Meses 15–18 · Revisión y cierre',
-      ].map((label, idx) => ({
-        label,
+        { label: 'Unidad del ecosistema', aria: 'Integrar ecosistema en OSRF + IA' },
+        { label: 'OSRF SHIELD', aria: 'OSRF SHIELD' },
+        { label: 'OSRF INTELLIGENCE', aria: 'OSRF INTELLIGENCE' },
+        { label: 'Simulation Lab', aria: 'Simulation Lab' },
+        { label: 'Research Center', aria: 'Research Center' },
+      ].map(({ label, aria }) => ({
+        label: `JICHOC TECHNOLOGY CENTER · ${label}`,
         apply: async (page) => {
-          await page.locator('.timeline-node').nth(idx).click();
+          await page.getByRole('button', { name: aria, exact: true }).click();
         },
       }));
-    case 15:
-      return [{ label: 'Mesa técnica exploratoria y cierre', apply: async () => {} }];
     default:
       return [{ label: 'Vista principal', apply: async () => {} }];
   }
@@ -206,28 +121,18 @@ async function waitForServer(url, timeoutMs = 15_000) {
       const res = await fetch(url);
       if (res.status === 200) return;
     } catch {
-      // Server starting up
+      // Starting up
     }
     await new Promise((r) => setTimeout(r, 150));
   }
   throw new Error(`El servidor local no respondió en ${url} antes de ${timeoutMs} ms.`);
 }
 
-async function waitForWebGLSettle(page) {
-  await page.evaluate(
-    () =>
-      new Promise((resolveFrame) => {
-        requestAnimationFrame(() => requestAnimationFrame(() => resolveFrame(undefined)));
-      }),
-  );
-  await page.waitForTimeout(200);
-}
-
 async function main() {
   try {
     await stat(distEntry);
   } catch {
-    console.error('No se encontró dist/index.html. Ejecute `npm run build` antes de exportar el PDF.');
+    console.error('No se encontró dist/index.html. Ejecute `npm run build` primero.');
     process.exit(1);
   }
 
@@ -238,35 +143,19 @@ async function main() {
     stdio: ['ignore', 'ignore', 'pipe'],
   });
 
-  let serverStderr = '';
-  server.stderr.on('data', (chunk) => {
-    serverStderr += chunk.toString();
-  });
-
-  const tempDir = await mkdtemp(resolve(tmpdir(), 'jichoc-pdf-'));
+  const tempDir = await mkdtemp(resolve(tmpdir(), 'jichoc-v3-pdf-'));
   let browser;
 
   try {
     await waitForServer(baseUrl);
-
     browser = await chromium.launch({
       headless: true,
-      args: [
-        '--use-gl=angle',
-        '--use-angle=swiftshader',
-        '--enable-webgl',
-        '--ignore-gpu-blocklist',
-      ],
+      args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'],
     });
-
-    const context = await browser.newContext({
-      viewport: VIEWPORT,
-      deviceScaleFactor: 1,
-    });
+    const context = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: 1 });
     const page = await context.newPage();
-    await page.emulateMedia({ media: 'screen', reducedMotion: 'reduce' });
 
-    const slidesHtml = [];
+    const slidesImgs = [];
     const outlineScenes = [];
 
     for (let sceneNum = 1; sceneNum <= TOTAL_SCENES; sceneNum++) {
@@ -275,111 +164,23 @@ async function main() {
       const h1 = page.getByRole('heading', { level: 1 });
       await h1.waitFor({ state: 'visible', timeout: 10_000 });
       await page.evaluate(() => document.fonts.ready);
+      await page.locator('.stage-3d canvas').first().waitFor({ state: 'visible', timeout: 8_000 });
 
       const sceneTitle = (await h1.innerText()).replace(/\s+/g, ' ').trim();
-      const hasBgCanvas = (await page.locator('.scene-bg-canvas').count()) > 0;
-      let hasWebGLCanvas = false;
-
-      if (hasBgCanvas) {
-        try {
-          await page.locator('.scene-bg-canvas .stage-3d canvas').first().waitFor({
-            state: 'attached',
-            timeout: 4_000,
-          });
-          hasWebGLCanvas = true;
-        } catch {
-          hasWebGLCanvas = false;
-        }
-      }
-
       const views = getSceneViews(sceneNum, compact);
-      const firstPageIdx = slidesHtml.length;
+      const firstPageIdx = slidesImgs.length;
       const viewEntries = [];
 
       for (let vIdx = 0; vIdx < views.length; vIdx++) {
         const view = views[vIdx];
         await view.apply(page);
-        await page.waitForTimeout(80);
-
-        let bgDataUri = null;
-        if (hasWebGLCanvas) {
-          await waitForWebGLSettle(page);
-          await page.evaluate(() => {
-            const style = document.createElement('style');
-            style.id = '__pdf-bg-only';
-            style.textContent =
-              '.perim-top, .perim-bottom, .scene-content, .micro-progress-track { display: none !important; }';
-            document.head.appendChild(style);
-          });
-          await page.evaluate(
-            () =>
-              new Promise((resolveFrame) => {
-                const bg = document.querySelector('.scene-bg-canvas');
-                if (!bg) return resolveFrame(undefined);
-                bg.style.width = '1919px';
-                requestAnimationFrame(() => {
-                  bg.style.width = '100vw';
-                  requestAnimationFrame(() => resolveFrame(undefined));
-                });
-              }),
-          );
-
-          const bgJpeg = await page.screenshot({ type: 'jpeg', quality: 92, timeout: 60_000 });
-          bgDataUri = `data:image/jpeg;base64,${bgJpeg.toString('base64')}`;
-          await page.evaluate(() => {
-            document.getElementById('__pdf-bg-only')?.remove();
-            const bg = document.querySelector('.scene-bg-canvas');
-            if (bg) bg.style.width = '';
-          });
-        }
-
-        const subLabel = views.length > 1 ? `Vista ${vIdx + 1}/${views.length} · ${view.label}` : null;
-        const slideHtml = await page.evaluate(
-          ({ bgSrc, badgeText }) => {
-            const deck = document.querySelector('.deck');
-            if (!deck) return '';
-            const clone = deck.cloneNode(true);
-
-            // Preserve live input and range slider values across innerHTML serialization.
-            const liveInputs = deck.querySelectorAll('input');
-            const clonedInputs = clone.querySelectorAll('input');
-            clonedInputs.forEach((el, idx) => {
-              const live = liveInputs[idx];
-              if (live) el.setAttribute('value', live.value);
-            });
-
-            clone.querySelector('.micro-dock')?.remove();
-
-            if (bgSrc) {
-              clone.querySelector('.scene-bg-canvas')?.remove();
-              const img = document.createElement('img');
-              img.className = '__pdf-bg-img';
-              img.alt = '';
-              img.src = bgSrc;
-              clone.prepend(img);
-            }
-
-            if (badgeText) {
-              const meta = clone.querySelector('.perim-meta');
-              if (meta) {
-                const badge = document.createElement('span');
-                badge.className = '__pdf-view-badge';
-                badge.textContent = badgeText;
-                badge.style.color = 'var(--accent)';
-                meta.appendChild(badge);
-              }
-            }
-
-            return `<div class="pdf-slide">${clone.outerHTML}</div>`;
-          },
-          { bgSrc: bgDataUri, badgeText: subLabel },
-        );
-
+        await page.waitForTimeout(260);
+        const buf = await page.screenshot({ type: 'jpeg', quality: 92 });
+        slidesImgs.push(`data:image/jpeg;base64,${buf.toString('base64')}`);
         viewEntries.push({
           label: `${vIdx + 1}/${views.length} · ${view.label}`,
-          pageIndex: slidesHtml.length,
+          pageIndex: slidesImgs.length - 1,
         });
-        slidesHtml.push(slideHtml);
       }
 
       outlineScenes.push({
@@ -387,78 +188,25 @@ async function main() {
         firstPageIdx,
         views: viewEntries,
       });
-      console.log(`Capturada escena ${id}/${TOTAL_SCENES} (${views.length} ${views.length === 1 ? 'página' : 'páginas'})`);
-
       await page.goto('about:blank');
     }
 
-    // Load the built stylesheet and fonts on the same offline origin, then print once cleanly.
-    await page.goto(`${baseUrl}/`, { waitUntil: 'networkidle' });
-    await page.evaluate(() => document.fonts.ready);
-
-    await page.evaluate((deckMarkup) => {
-      document.body.innerHTML = `<div id="pdf-deck">${deckMarkup}</div>`;
-      const style = document.createElement('style');
-      style.id = '__pdf-print-deck';
-      style.textContent = `
+    await page.setContent(
+      `<!doctype html><html><head><style>
         @page { size: 1920px 1080px; margin: 0; }
-        html, body {
-          width: 1920px !important;
-          height: auto !important;
-          min-height: 0 !important;
-          margin: 0 !important;
-          padding: 0 !important;
-          overflow: visible !important;
-          background: #050C14 !important;
-        }
-        .pdf-slide {
-          position: relative;
-          width: 1920px;
-          height: 1080px;
-          overflow: hidden;
-          break-after: page;
-          page-break-after: always;
-        }
-        .pdf-slide:last-child {
-          break-after: auto;
-          page-break-after: auto;
-        }
-        .pdf-slide .deck {
-          width: 1920px !important;
-          height: 1080px !important;
-          position: relative !important;
-          overflow: hidden !important;
-        }
-        .pdf-slide .__pdf-bg-img {
-          position: absolute !important;
-          inset: 0 !important;
-          width: 1920px !important;
-          height: 1080px !important;
-          object-fit: cover !important;
-          z-index: 0 !important;
-          pointer-events: none !important;
-        }
-        .pdf-slide .micro-progress-track {
-          position: absolute !important;
-        }
-        .pdf-slide .perim-bottom {
-          min-height: 62px !important;
-        }
-      `;
-      document.head.appendChild(style);
-    }, slidesHtml.join(''));
+        html, body { margin: 0; padding: 0; background: #080F1C; }
+        .p { width: 1920px; height: 1080px; page-break-after: always; break-after: page; overflow: hidden; }
+        .p:last-child { page-break-after: auto; break-after: auto; }
+        img { display: block; width: 1920px; height: 1080px; }
+      </style></head><body>${slidesImgs.map((src) => `<div class="p"><img src="${src}"/></div>`).join('')}</body></html>`,
+      { waitUntil: 'load' },
+    );
 
-    await page.evaluate(async () => {
-      await document.fonts.ready;
-      const imgs = Array.from(document.querySelectorAll('#pdf-deck img'));
-      await Promise.all(imgs.map((img) => img.decode().catch(() => {})));
-    });
-
-    const rawPdfPath = resolve(tempDir, 'deck-raw.pdf');
+    const rawPdfPath = resolve(tempDir, 'raw.pdf');
     await page.pdf({
       path: rawPdfPath,
-      width: `${VIEWPORT.width}px`,
-      height: `${VIEWPORT.height}px`,
+      width: '1920px',
+      height: '1080px',
       printBackground: true,
       preferCSSPageSize: true,
       margin: { top: '0px', right: '0px', bottom: '0px', left: '0px' },
@@ -468,35 +216,21 @@ async function main() {
     await writeFile(manifestPath, JSON.stringify({ rawPdfPath, outPath, outlineScenes }), 'utf8');
 
     const finalizePy = [
-      'import json, sys',
+      'import json, os, sys',
       'from PyPDF2 import PdfReader, PdfWriter',
-      'with open(sys.argv[1], "r", encoding="utf-8") as f:',
-      '    manifest = json.load(f)',
-      'reader = PdfReader(manifest["rawPdfPath"])',
-      'writer = PdfWriter()',
-      'writer.append(reader, import_outline=False)',
-      'assert len(writer.pages) == len(reader.pages), f"Page mismatch: {len(writer.pages)} vs {len(reader.pages)}"',
-      'for scene in manifest["outlineScenes"]:',
-      '    parent = writer.add_outline_item(scene["title"], scene["firstPageIdx"])',
-      '    if len(scene["views"]) > 1:',
-      '        for view in scene["views"]:',
-      '            writer.add_outline_item(view["label"], view["pageIndex"], parent=parent)',
-      'writer.add_metadata({',
-      '    "/Title": "JICHOC DEFENSE TECHNOLOGY - OSRF SHIELD y OSRF INTELLIGENCE (V2)",',
-      '    "/Author": "JICHOC CONSULTORIA S.A.S. - Jimmy Charles Oviedo Cueto",',
-      '    "/Subject": "Presentacion conceptual extendida OSRF + IA - Prototipo V2",',
-      '})',
-      'with open(manifest["outPath"], "wb") as f:',
-      '    writer.write(f)',
+      'with open(sys.argv[1], "r", encoding="utf-8") as f: m = json.load(f)',
+      'os.makedirs(os.path.dirname(m["outPath"]), exist_ok=True)',
+      'r = PdfReader(m["rawPdfPath"]); w = PdfWriter(); w.append(r, import_outline=False)',
+      'for sc in m["outlineScenes"]:',
+      '    p = w.add_outline_item(sc["title"], sc["firstPageIdx"])',
+      '    if len(sc["views"]) > 1:',
+      '        for vw in sc["views"]: w.add_outline_item(vw["label"], vw["pageIndex"], parent=p)',
+      'w.add_metadata({"/Title": "JICHOC DEFENSE TECHNOLOGY - V3", "/Author": "JICHOC CONSULTORIA S.A.S."})',
+      'with open(m["outPath"], "wb") as f: w.write(f)',
     ].join('\n');
 
     execFileSync('python', ['-c', finalizePy, manifestPath], { stdio: 'inherit' });
-    console.log(`PDF extendido generado en: ${outPath} (${slidesHtml.length} páginas)`);
-  } catch (err) {
-    if (serverStderr.trim()) {
-      console.error(serverStderr.trim());
-    }
-    throw err;
+    console.log(`PDF V3 exportado en: ${outPath} (${slidesImgs.length} páginas)`);
   } finally {
     await browser?.close();
     server.kill();

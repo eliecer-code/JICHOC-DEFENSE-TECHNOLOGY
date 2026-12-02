@@ -1,33 +1,34 @@
 import { useRef } from 'react';
 import { useBlockMotion } from '../motion/motion';
-import { Block01Opening } from './Block01Opening';
-import { Scene02Problem, Scene03Framework } from './Block02Problem';
-import { Block03OsrfCore } from './Block03OsrfCore';
-import { Scene05ShieldIntro, Scene06ShieldDiorama, Scene07ShieldHorizons, Scene08ShieldValidation } from './Block04Shield';
-import { Scene09IntelligenceOverview, Scene10IntelligenceCase, Scene11Intelligence4D } from './Block05Intelligence';
-import { Block06TechCenter } from './Block06TechCenter';
-import { Scene13Methodology, Scene14RoadmapGovernance } from './Block07Research';
-import { Block08Cooperation } from './Block08Cooperation';
+import { Slide01Hero } from './Slide01Hero';
+import { Slide02Portfolio } from './Slide02Portfolio';
+import { Slide03OsrfCore } from './Slide03OsrfCore';
+import { Slide04ShieldOverview } from './Slide04ShieldOverview';
+import { Slide05VirtualEnv } from './Slide05VirtualEnv';
+import { Slide06RfAndUav } from './Slide06RfAndUav';
+import { Slide07Intelligence } from './Slide07Intelligence';
+import { Slide08Simulation4D } from './Slide08Simulation4D';
+import { Slide09TechCenter } from './Slide09TechCenter';
+import { Slide10Integration } from './Slide10Integration';
+import { Slide11Roadmap } from './Slide11Roadmap';
+import { Slide12Closing } from './Slide12Closing';
 import type { SceneProps } from './types';
 
 function renderSceneBody(props: SceneProps) {
   switch (props.scene.id) {
-    case '01': return <Block01Opening {...props} />;
-    case '02': return <Scene02Problem {...props} />;
-    case '03': return <Scene03Framework {...props} />;
-    case '04': return <Block03OsrfCore {...props} />;
-    case '05': return <Scene05ShieldIntro {...props} />;
-    case '06': return <Scene06ShieldDiorama {...props} />;
-    case '07': return <Scene07ShieldHorizons {...props} />;
-    case '08': return <Scene08ShieldValidation {...props} />;
-    case '09': return <Scene09IntelligenceOverview {...props} />;
-    case '10': return <Scene10IntelligenceCase {...props} />;
-    case '11': return <Scene11Intelligence4D {...props} />;
-    case '12': return <Block06TechCenter {...props} />;
-    case '13': return <Scene13Methodology {...props} />;
-    case '14': return <Scene14RoadmapGovernance {...props} />;
-    case '15': return <Block08Cooperation {...props} />;
-    default: return <Block01Opening {...props} />;
+    case '01': return <Slide01Hero {...props} />;
+    case '02': return <Slide02Portfolio {...props} />;
+    case '03': return <Slide03OsrfCore {...props} />;
+    case '04': return <Slide04ShieldOverview {...props} />;
+    case '05': return <Slide05VirtualEnv {...props} />;
+    case '06': return <Slide06RfAndUav {...props} />;
+    case '07': return <Slide07Intelligence {...props} />;
+    case '08': return <Slide08Simulation4D {...props} />;
+    case '09': return <Slide09TechCenter {...props} />;
+    case '10': return <Slide10Integration {...props} />;
+    case '11': return <Slide11Roadmap {...props} />;
+    case '12': return <Slide12Closing {...props} />;
+    default: return <Slide01Hero {...props} />;
   }
 }
 
@@ -50,7 +51,7 @@ export function SceneRenderer({
       ref={containerRef}
       id={`scene-section-${props.scene.id}`}
       className="scene-shell"
-      aria-label={`Escena ${props.scene.id}: ${props.scene.title}`}
+      aria-label={`Lámina ${props.scene.id}: ${props.scene.title}`}
     >
       {renderSceneBody(props)}
     </section>

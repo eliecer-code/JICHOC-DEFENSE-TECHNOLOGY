@@ -1,27 +1,30 @@
-# Dirección artística y movimiento — V2 (Dirección B)
+# Dirección artística y movimiento — Recomposición Inmersiva V3 (`DESIGN.md`)
 
-Estado actualizado al 30 de noviembre de 2026 (`feature/immersive-narrative-redesign-v2`).
+Estado actualizado al 1 de diciembre de 2026 (`feature/jichoc-immersive-feedback-v3`).
 
-## Dirección visual aprobada: Dirección B — Scientific Immersive Experience
+## Mundo visual comprometido: JICHOC Immersive Product Architecture (V3)
 
-Tras la auditoría integral de V1 (`docs/redesign/AUDIT-V1.md`) y la evaluación comparativa de tres direcciones en `docs/redesign/ART-DIRECTIONS.md`, el propietario del proyecto aprobó la **Dirección B — Scientific Immersive Experience**:
+Recomposición integral de la presentación institucional de **JICHOC CONSULTORÍA S.A.S.** centrada en los productos que desarrollará (`OSRF SHIELD` y `OSRF INTELLIGENCE`), su núcleo tecnológico (`OSRF + IA`) y su ecosistema (`JICHOC TECHNOLOGY CENTER`), reduciendo la exposición a **9 láminas tridimensionales protagonistas**:
 
-- **Paleta oficial implementada (`src/styles/tokens.css`):**
-  - Oscuro inmersivo (Abyssal Lab): fondo `#050C14`, superficie `rgba(9, 20, 34, 0.9)`, texto principal `#F0F6FC`, secundario `#B8CBE0`, acento óptico `#68BBE3`, ámbar técnico `#E49E52` (reservado para estado sintético, brechas desconocidas y especificación pendiente).
-  - Claro analítico (Alabaster Lab): fondo `#F3F7FB`, superficie `rgba(255, 255, 255, 0.94)`, texto principal `#0E2235`, secundario `#2C4359`, acento `#18648D`, ámbar `#9E5A12`.
-- **Tipografía local 100 % offline (`public/fonts/`, licencia SIL OFL 1.1) y escala virtual:**
+- **Paleta oficial V3 (`src/styles/tokens.css`):**
+  - Fondo principal abisal: `#080F1C`
+  - Azul profundo estructural: `#142638`
+  - Azul tecnológico: `#3185B9`
+  - Azul luminoso óptico: `#83B8D8` (`#B3D9EE` en estados activos)
+  - Gris metálico: `#A6B4C3`
+  - Blanco institucional: `#F4F6F8`
+- **Tipografía local 100 % offline (`public/fonts/`, licencia SIL OFL 1.1):**
   - Display: `Sora` (`400`, `600`, `700`)
-  - Cuerpo: `Manrope` (`400`, `500`, `600`)
-  - Datos y procedencia perimetral: `JetBrains Mono` (`400`, `500`)
-  - Escala fluida para pantalla compartida en videollamada: `--text-meta` (`0.88–0.96rem`), `--text-sm` (`0.96–1.08rem`), `--text-body` (`1.04–1.2rem`), `--text-lead` (`1.12–1.34rem`), `--text-sub` (`1.22–1.56rem`), `--text-h2` (`1.24–1.52rem`), aplicadas mediante clases semánticas (`.t-meta`, `.t-sm`, `.t-body`, `.t-h2`).
-- **Navegación y arquitectura de 3 filas sin solapamiento (`src/styles/app.css`):**
-  - El contenedor `.deck` usa `grid-template-rows: auto minmax(0, 1fr) auto` sobre `100vh`: `TopPerimeter` (fila superior), `main.stage` con desplazamiento interno y estiramiento vertical (`display: flex; flex-direction: column; flex: 1 0 auto`) y `BottomPerimeter` con el **micro-dock** (`←`, `→`, `Índice`, `Centro`, `Notas`, `3D/2D`, `Reiniciar` solo en escenas interactivas, y `Pantalla completa`), evitando cualquier superposición sobre el contenido incluso en portátiles (`@media (max-height: 820px)` compacta espaciados conservando legibilidad `>= 15 px`).
-  - Los mundos 3D (`.scene-bg-canvas`) sangran a pantalla completa (`z-index: 0`) detrás de las tres filas del grid.
-  - Se cumplen las restricciones de **Impeccable** (`craft-floor.md`: cero eyebrows/kickers sobre titulares, cero bordes laterales gruesos, superficies de navegador tematizadas y `impeccable detect --json src` en `[]`).
+  - Cuerpo e interfaz: `Manrope` (`400`, `500`, `600`)
+  - Contadores tabulares e índices: `JetBrains Mono` (`400`, `500`)
+- **Composición espacial y protagonismo 3D (65 %–85 % del viewport):**
+  - En las láminas de escenario completo (`01`, `02`, `03`, `05`, `06`, `08`), `.scene-bg-canvas` sangra a pantalla completa (`100vw × 100vh`) con velos radiales sutiles de legibilidad bajo los titulares y controles flotantes discretos en el borde inferior.
+  - En las láminas controladas por mapas conceptuales (`04`, `07`, `09`), `.map-stage-grid` articula el diagrama interactivo (`34 %`) frente a un visor Three.js de gran formato (`66 %`) que responde instantáneamente a la selección sin paneles extensos de texto ni tarjetas repetitivas.
+  - Se eliminaron todas las etiquetas perimetrales superiores e inferiores señaladas en el feedback del cliente, conservando únicamente el contador `01 / 09`, la indicación general `Visualización de la tecnología proyectada` y el micro-dock del expositor.
+  - Cumplimiento verificado del piso de calidad **Impeccable** (`craft-floor.md` y `impeccable detect --json src` con `[]`): cero eyebrows sobre titulares, cero gradientes en texto, cero bordes laterales gruesos y superficies del navegador tematizadas (`::selection`, `scrollbar`, `caret-color`, `:focus-visible`).
 
-## Sistema de movimiento (GSAP + Emil Design Engineering)
+## Sistema de movimiento (GSAP + Three.js + Emil Design Engineering)
 
-- Identidades de movimiento diferenciadas por bloque en `src/motion/motion.ts` (`opening-mask`, `problem-split`, `osrf-core`, `shield-sequence`, `intel-flow`, `center-hub`, `research-timeline`, `closing-return`), además de `Flip` en Bloque 02 y trazado SVG progresivo en Bloques 04 y 07.
-- Curvas personalizadas `--ease-out: cubic-bezier(0.23, 1, 0.32, 1)` y `--ease-in-out: cubic-bezier(0.77, 0, 0.175, 1)`.
-- Los saltos directos por teclado (`←`, `→`, `Espacio`, `Home`, `End`) responden en `0 ms` (`instant = true`) sin bloquear al expositor.
-- Respeto estricto de `prefers-reduced-motion: reduce`, selector manual en el índice, render 3D bajo demanda cuando no hay animación continua, pausa cuando la pestaña queda oculta y alternativa SVG 2D completa (`src/components/Fallbacks2D.tsx`).
+- **9 identidades de entrada diferenciadas** en `src/motion/motion.ts` (`hero-reveal`, `portfolio-converge`, `core-radiate`, `shield-map-sync`, `terrain-ascend`, `stage-morph`, `cycle-orchestrate`, `spacetime-unfold`, `ecosystem-unite`).
+- **Curvas personalizadas:** `--ease-out: cubic-bezier(0.23, 1, 0.32, 1)` y `--ease-in-out: cubic-bezier(0.77, 0, 0.175, 1)`, feedback inmediato en botones (`scale(0.97)` en `:active`), escalas de entrada siempre `>= 0.96` y navegación instantánea por teclado (`0 ms`) sin bloquear al expositor.
+- **Coordinación 3D en tiempo real:** GSAP interpola posiciones, escalas, intensidades lumínicas y coordenadas esféricas de cámara en `Stage3D.tsx`, con paralaje suave de cursor, rotación orbital, zoom por rueda (`wheel`), pausa automática en pestaña oculta y respeto estricto de `prefers-reduced-motion: reduce`.

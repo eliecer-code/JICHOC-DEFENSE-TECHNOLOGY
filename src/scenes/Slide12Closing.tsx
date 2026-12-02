@@ -1,0 +1,99 @@
+import { useMemo, useState } from 'react';
+import { FallbackScene2D } from '../components/Fallbacks2D';
+import { LazyStage3D } from '../components/LazyStage3D';
+import { closingActions } from '../content/portfolioData';
+import { buildClosingHorizonWorld, closingHorizonPresets } from '../three/worlds/closingHorizonWorld';
+import type { SceneProps } from './types';
+
+export function Slide12Closing({ scene, reducedMotion, reducedGraphics, resetCount, navigate }: SceneProps) {
+  const [actionId, setActionId] = useState<'session' | 'alliance' | 'ecosystem'>('session');
+  const [lastReset, setLastReset] = useState(resetCount);
+  if (resetCount !== lastReset) {
+    setLastReset(resetCount);
+    setActionId('session');
+  }
+
+  const activeAction = closingActions.find((a) => a.id === actionId) ?? closingActions[0];
+  const stageState = useMemo(() => ({ actionId }), [actionId]);
+
+  return (
+    <div className="scene-shell">
+      <div className="scene-bg-canvas">
+        <LazyStage3D
+          builder={buildClosingHorizonWorld}
+          presets={closingHorizonPresets}
+          activePresetId={actionId}
+          state={stageState}
+          reducedMotion={reducedMotion}
+          reducedGraphics={reducedGraphics}
+          interactive={true}
+          cursorParallax={0.1}
+          resetSignal={resetCount}
+          ariaLabel="Composición tridimensional de cierre estratégico con monolito JICHOC y anillos orbitales de convergencia"
+          fallback2D={<FallbackScene2D title={scene.title} subtitle={activeAction.cta} />}
+        />
+      </div>
+
+      <div className="scene-content">
+        <div className="header-veil" data-motion="lead">
+          <p className="eyebrow" style={{ marginBottom: 6 }}>
+            JICHOC CONSULTORÍA S.A.S. · VISIÓN Y ACCIÓN
+          </p>
+          <h1 className="display-title">{scene.title}</h1>
+          {scene.subtitle && <p className="scene-subtitle">{scene.subtitle}</p>}
+        </div>
+
+        <div className="hud-bar interactive-zone" data-motion="support">
+          <div className="pill-row" role="group" aria-label="Rutas de vinculación y adopción tecnológica">
+            {closingActions.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className="pill-btn"
+                aria-pressed={actionId === item.id}
+                onClick={() => setActionId(item.id)}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+
+          <div
+            className="hud-caption"
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 16,
+              flexWrap: 'wrap',
+            }}
+          >
+            <div style={{ flex: 1, minWidth: 260 }}>
+              <strong className="t-sm" style={{ color: 'var(--fg)', display: 'block', marginBottom: 2 }}>
+                {activeAction.cta}
+              </strong>
+              <span className="t-sm t-muted">{activeAction.detail}</span>
+            </div>
+
+            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                className="pill-btn"
+                onClick={() => navigate(8)}
+              >
+                Ver Technology Center
+              </button>
+              <button
+                type="button"
+                className="btn-accent"
+                onClick={() => navigate(1)}
+              >
+                Revisar portafolio de productos →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

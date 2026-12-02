@@ -5,6 +5,7 @@ export interface SceneProps {
   reducedMotion: boolean;
   reducedGraphics: boolean;
   resetCount: number;
-  navigate: (index: number, opts?: { instant?: boolean; returnOrigin?: boolean }) => void;
+  initialMode?: string;
+  navigate: (index: number, opts?: { instant?: boolean; returnOrigin?: boolean; initialMode?: string }) => void;
   restartAll: () => void;
 }

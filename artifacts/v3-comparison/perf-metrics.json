@@ -1,0 +1,8 @@
+{
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "softwareRasterizer": true,
+  "measuredFps": 2.1,
+  "framesSampled": 3,
+  "sampleDurationMs": 1398,
+  "activeCanvases": 1
+}

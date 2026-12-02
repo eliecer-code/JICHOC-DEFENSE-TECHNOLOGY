@@ -1,27 +1,25 @@
-# Arquitectura implementada — JICHOC DEFENSE TECHNOLOGY (V2)
+# Arquitectura implementada — JICHOC DEFENSE TECHNOLOGY (V3)
 
-Estado al 30 de noviembre de 2026 (`feature/immersive-narrative-redesign-v2`).
+Estado al 1 de diciembre de 2026 (`feature/jichoc-immersive-feedback-v3`).
 
-## Decisión principal
+## Decisión arquitectónica (Ponytail)
 
-Se conserva el stack ligero React 19.3 + TypeScript + Vite + GSAP 3.15.1 + Three.js 0.187.0 (cargado bajo demanda con `React.lazy`), aplicando **Ponytail** para eliminar archivos obsoletos y complejidad innecesaria:
-- Consolidación de **28 escenas repetitivas** en **8 bloques narrativos y 15 escenas protagonistas** (`src/content/scenes.ts`).
-- Consolidación de estilos en únicamente `src/styles/tokens.css` y `src/styles/app.css`.
-- Eliminación del modo dual de scroll y de las barras fijas superior/inferior en favor de un motor de presentación limpio (`src/App.tsx` + `ScenePerimeter` en `src/components/PresenterChrome.tsx`).
-- Cuatro mundos tridimensionales curados (`src/three/worlds/`): `andinoHorizon.ts`, `osrfManifold.ts`, `shieldDiorama.ts` y `reconstruction4D.ts`, con render bajo demanda para escenas estáticas y respaldo SVG equivalente en `src/components/Fallbacks2D.tsx`.
+Se mantiene el stack liviano y autónomo **React 19.3 + TypeScript + Vite + GSAP 3.15.1 + Three.js 0.187.0** (cargado bajo demanda con `React.lazy`), aplicando **Ponytail** para reutilizar geometrías/materiales y evitar múltiples contextos WebGL simultáneos:
 
-Sin backend, bases de datos, autenticación, llamadas a APIs externas, telemetría ni CDN. `scripts/serve.mjs` sirve exclusivamente `dist/` en `127.0.0.1` con CSP `default-src 'self'`.
+- **9 láminas principales (`#01`–`#09`)** definidas en `src/content/scenes.ts` y `src/content/portfolioData.ts`, orientadas a los productos proyectados (`OSRF SHIELD`, `OSRF INTELLIGENCE`) y al cierre unificado en `JICHOC TECHNOLOGY CENTER`.
+- **Un único contexto WebGL activo por lámina (`src/three/Stage3D.tsx`)** con `ACESFilmicToneMapping`, `PCFSoftShadowMap`, rotación orbital por arrastre, zoom suave con rueda (`wheel`), paralaje amortiguado al cursor, raycasting para `hover` y `click` sobre objetos 3D, liberación completa de recursos GPU (`dispose` + `forceContextLoss`) y degradación limpia ante pérdida de contexto (`Fallbacks2D.tsx`).
+- **Biblioteca tridimensional reutilizable (`src/three/shared/builders.ts`)** que comparte entre láminas el terreno paramétrico y complejo arquitectónico de SHIELD, el campo generativo de ondas y barras RF (`InstancedMesh` + `ShaderMaterial`), la plataforma aérea UAV genérica, el clúster documental de INTELLIGENCE, la estructura multicapa 4D y el nodo `Research Center`.
+- **100 % Offline y CSP estricta:** `scripts/serve.mjs` entrega exclusivamente `dist/` sobre `127.0.0.1` con `default-src 'self'`, cero CDN, cero fuentes remotas y cero telemetría.
 
 ## Estructura del proyecto
 
 | Ruta | Responsabilidad |
 |---|---|
-| `src/App.tsx` | Motor de presentación por hash (`#01`–`#15`), atajos de teclado con guardas de foco y estado global. |
-| `src/content/` | `types.ts`, `scenes.ts` (8 bloques / 15 escenas) y `fixtures.ts` (datos sintéticos fieles al Anteproyecto). |
-| `src/scenes/` | `SceneRenderer.tsx` y los 8 módulos de bloque (`Block01Opening.tsx` … `Block08Cooperation.tsx`). |
-| `src/three/` | `Stage3D.tsx` (ACESFilmic, PCFSoftShadowMap, raycasting, drag orbital, fallback WebGL) y los 4 mundos 3D. |
-| `src/components/` | `PresenterChrome.tsx`, `SceneChrome.tsx`, `LazyStage3D.tsx`, `Fallbacks2D.tsx`, `SceneErrorBoundary.tsx`. |
-| `src/motion/motion.ts` | Identidades de movimiento GSAP por bloque, `Flip` y trazado SVG progresivo. |
-| `src/styles/` | `tokens.css` y `app.css` (Dirección B). |
-| `public/fonts/` | Fuentes locales OFL `Sora`, `Manrope` y `JetBrains Mono`. |
-| `docs/redesign/` | Documentación narrativa V2 (`AUDIT-V1.md`, `SOURCE-MAP.md`, `NARRATIVE.md`, `STORYBOARD.md`, `CONTENT.md`, `VISUAL-REFERENCES.md`, `ART-DIRECTIONS.md`). |
+| `src/App.tsx` | Motor de navegación de 9 láminas (`#01`–`#09`), atajos de teclado del expositor y estado global. |
+| `src/content/` | `types.ts`, `scenes.ts` (9 láminas) y `portfolioData.ts` (datos estructurados de productos, etapas y capacidades). |
+| `src/scenes/` | `SceneRenderer.tsx` y las 9 vistas (`Slide01Hero.tsx` … `Slide09TechCenter.tsx`). |
+| `src/three/` | `Stage3D.tsx`, `shared/builders.ts` y los 9 mundos tridimensionales en `src/three/worlds/`. |
+| `src/components/` | `PresenterChrome.tsx`, `SceneChrome.tsx`, `LazyStage3D.tsx`, `Fallbacks2D.tsx` y `SceneErrorBoundary.tsx`. |
+| `src/motion/motion.ts` | 9 identidades de movimiento GSAP y revelado progresivo de conectores SVG. |
+| `src/styles/` | `tokens.css` y `app.css` (paleta y composición inmersiva V3). |
+| `docs/recomposition/` | Auditoría, matriz de feedback del cliente, plan de implementación, inventario 3D y criterios de aceptación V3. |

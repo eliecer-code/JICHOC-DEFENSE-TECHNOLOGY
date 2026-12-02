@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { scenes } from './content/scenes';
-import { BottomPerimeter, ChapterDrawer, RehearsalNotes, TopPerimeter } from './components/PresenterChrome';
+import { BottomPerimeter, ChapterDrawer, RehearsalNotes } from './components/PresenterChrome';
 import { SceneErrorBoundary } from './components/SceneErrorBoundary';
 import { SceneRenderer } from './scenes/SceneRenderer';
 
@@ -14,7 +14,7 @@ function parseHashScene(): { index: number; invalid: boolean } {
   return { index: 0, invalid: true };
 }
 
-const TECH_CENTER_INDEX = 11;
+const TECH_CENTER_INDEX = 8; // Lámina 09 · JICHOC TECHNOLOGY CENTER
 
 export function App() {
   const initial = parseHashScene();
@@ -28,12 +28,13 @@ export function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [notesOpen, setNotesOpen] = useState(false);
   const [notice, setNotice] = useState(
-    initial.invalid ? 'Enlace de escena no reconocido; se mostró la apertura.' : '',
+    initial.invalid ? 'Enlace no reconocido; se mostró la apertura.' : '',
   );
   const [instantEntrance, setInstantEntrance] = useState(false);
   const [returnScene, setReturnScene] = useState<number | null>(null);
   const [globalEpoch, setGlobalEpoch] = useState(0);
   const [sceneResets, setSceneResets] = useState<Record<number, number>>({});
+  const [sceneInitialMode, setSceneInitialMode] = useState<string | undefined>(undefined);
 
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const focusStageRef = useRef(false);
@@ -42,7 +43,7 @@ export function App() {
   const activeScene = scenes[sceneIndex] ?? scenes[0];
 
   const navigate = useCallback(
-    (nextIndex: number, opts?: { instant?: boolean; returnOrigin?: boolean }) => {
+    (nextIndex: number, opts?: { instant?: boolean; returnOrigin?: boolean; initialMode?: string }) => {
       if (nextIndex < 0 || nextIndex >= scenes.length) return;
       const target = scenes[nextIndex];
       if (opts?.returnOrigin && sceneIndex !== nextIndex) {
@@ -54,6 +55,7 @@ export function App() {
       history.pushState(null, '', `#${target.id}`);
       focusStageRef.current = true;
       setInstantEntrance(Boolean(opts?.instant));
+      setSceneInitialMode(opts?.initialMode);
       setNotice('');
       setSceneIndex(nextIndex);
     },
@@ -75,7 +77,7 @@ export function App() {
       ...prev,
       [sceneIndex]: (prev[sceneIndex] ?? 0) + 1,
     }));
-    setNotice(`Escena ${activeScene.id} restablecida.`);
+    setNotice(`Vista ${activeScene.id} restablecida.`);
   }, [activeScene.id, sceneIndex]);
 
   const restartPresentation = useCallback(() => {
@@ -92,9 +94,10 @@ export function App() {
     const onFull = () => setIsFullscreen(Boolean(document.fullscreenElement));
     const onHash = () => {
       const parsed = parseHashScene();
-      if (parsed.invalid) setNotice('Enlace de escena inválido; se mostró la escena 01.');
+      if (parsed.invalid) setNotice('Enlace no válido; se mostró la lámina 01.');
       focusStageRef.current = parsed.index !== sceneIndex;
       setInstantEntrance(true);
+      setSceneInitialMode(undefined);
       setSceneIndex(parsed.index);
     };
 
@@ -110,16 +113,16 @@ export function App() {
     };
   }, [sceneIndex]);
 
-  // Precarga silenciosa del chunk 3D
+  // Precarga temprana del motor WebGL
   useEffect(() => {
     if (reducedGraphics) return;
     const t = window.setTimeout(() => {
       void import('./three/Stage3D').catch(() => {});
-    }, 600);
+    }, 150);
     return () => window.clearTimeout(t);
   }, [reducedGraphics]);
 
-  // Mueve el foco al encabezado activo después de navegar
+  // Gestión accesible del foco al cambiar de lámina
   useEffect(() => {
     if (!focusStageRef.current) return;
     focusStageRef.current = false;
@@ -132,11 +135,11 @@ export function App() {
 
   useEffect(() => {
     if (!notice) return;
-    const t = window.setTimeout(() => setNotice(''), 3000);
+    const t = window.setTimeout(() => setNotice(''), 2600);
     return () => window.clearTimeout(t);
   }, [notice]);
 
-  // Atajos de teclado con protección sobre inputs, sliders y controles enfocados
+  // Atajos de teclado del expositor con guardas de foco
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.defaultPrevented || e.repeat || e.altKey || e.ctrlKey || e.metaKey || menuOpen) return;
@@ -198,12 +201,7 @@ export function App() {
   }, [activeScene.interactive, menuOpen, navigate, notesOpen, resetCurrentScene, sceneIndex, toggleFullscreen]);
 
   return (
-    <div
-      className={`deck ${reducedMotion ? 'reduce-motion' : ''}`}
-      data-scene-theme={activeScene.theme}
-    >
-      <TopPerimeter scene={activeScene} />
-
+    <div className={`deck ${reducedMotion ? 'reduce-motion' : ''}`}>
       <main className="stage" id="presentacion">
         <SceneErrorBoundary sceneId={activeScene.id} onReset={resetCurrentScene}>
           <SceneRenderer
@@ -212,6 +210,7 @@ export function App() {
             reducedMotion={reducedMotion}
             reducedGraphics={reducedGraphics}
             resetCount={sceneResets[activeScene.index] ?? 0}
+            initialMode={sceneInitialMode}
             instantEntrance={instantEntrance}
             navigate={navigate}
             restartAll={restartPresentation}
@@ -224,13 +223,11 @@ export function App() {
         total={scenes.length}
         returnScene={returnScene}
         notesOpen={notesOpen}
-        reducedGraphics={reducedGraphics}
         isFullscreen={isFullscreen}
         menuButtonRef={menuButtonRef}
         onPrev={() => navigate(sceneIndex - 1, { instant: true })}
         onNext={() => navigate(sceneIndex + 1, { instant: true })}
         onOpenMenu={() => setMenuOpen(true)}
-        onGoTechCenter={() => navigate(TECH_CENTER_INDEX, { instant: true, returnOrigin: true })}
         onReturnOrigin={() => {
           if (returnScene !== null) {
             const origin = returnScene;
@@ -239,7 +236,6 @@ export function App() {
           }
         }}
         onToggleNotes={() => setNotesOpen((v) => !v)}
-        onToggleGraphics={() => setReducedGraphics((v) => !v)}
         onToggleFullscreen={toggleFullscreen}
         onResetScene={resetCurrentScene}
       />
@@ -255,7 +251,9 @@ export function App() {
         currentIndex={sceneIndex}
         reducedMotion={reducedMotion}
         systemReduced={systemReduced}
+        reducedGraphics={reducedGraphics}
         onToggleMotion={() => setManualReducedMotion((v) => !v)}
+        onToggleGraphics={() => setReducedGraphics((v) => !v)}
         onClose={() => {
           setMenuOpen(false);
           menuButtonRef.current?.focus();

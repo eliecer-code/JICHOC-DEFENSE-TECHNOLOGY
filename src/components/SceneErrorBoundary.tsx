@@ -23,9 +23,9 @@ export class SceneErrorBoundary extends Component<
     if (this.state.hasError) {
       return (
         <div className="scene-content" style={{ justifyContent: 'center', alignItems: 'center' }}>
-          <div className="scene-error panel-float interactive-zone" role="alert">
-            <h2 style={{ margin: '0 0 10px' }}>Respaldo conceptual · Escena {this.props.sceneId}</h2>
-            <p style={{ margin: '0 0 16px', color: 'var(--muted)' }}>
+          <div className="scene-error interactive-zone" role="alert">
+            <h2 className="t-h2" style={{ margin: '0 0 10px' }}>Respaldo visual · Lámina {this.props.sceneId}</h2>
+            <p className="t-sm" style={{ margin: '0 0 16px', color: 'var(--muted)' }}>
               No fue posible cargar la vista interactiva ({this.state.message}). Puede continuar navegando o reintentar.
             </p>
             <button
@@ -36,7 +36,7 @@ export class SceneErrorBoundary extends Component<
                 this.props.onReset();
               }}
             >
-              Reintentar escena
+              Reintentar vista
             </button>
           </div>
         </div>

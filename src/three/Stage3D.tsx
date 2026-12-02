@@ -8,41 +8,74 @@ export interface Stage3DProps {
   presets: CameraPreset[];
   activePresetId?: string;
   backgroundHex?: string;
+  alpha?: boolean;
   state?: Record<string, unknown>;
   reducedMotion: boolean;
   reducedGraphics: boolean;
   interactive?: boolean;
+  enableZoom?: boolean;
+  minRadius?: number;
+  maxRadius?: number;
+  cursorParallax?: number;
   resetSignal?: number;
   ariaLabel: string;
   fallback2D: ReactNode;
   onSelectObject?: (objectId: string) => void;
+  onHoverObject?: (objectId: string | null) => void;
   onUnavailable?: () => void;
+}
+
+function findSelectId(obj: THREE.Object3D | null): string | null {
+  let curr: THREE.Object3D | null = obj;
+  while (curr) {
+    if (typeof curr.userData?.selectId === 'string') {
+      return curr.userData.selectId;
+    }
+    curr = curr.parent;
+  }
+  return null;
 }
 
 export default function Stage3D({
   builder,
   presets,
   activePresetId,
-  backgroundHex = '#050C14',
+  backgroundHex = '#080F1C',
+  alpha = false,
   state = {},
   reducedMotion,
   reducedGraphics,
   interactive = true,
+  enableZoom = true,
+  minRadius = 5.5,
+  maxRadius = 24,
+  cursorParallax = 0.08,
   resetSignal = 0,
   ariaLabel,
   fallback2D,
   onSelectObject,
+  onHoverObject,
   onUnavailable,
 }: Stage3DProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const [failed, setFailed] = useState(false);
+  const [hovered, setHovered] = useState(false);
 
   const controllerRef = useRef<WorldController | null>(null);
   const stateRef = useRef(state);
   stateRef.current = state;
 
-  const callbacksRef = useRef({ onSelectObject, onUnavailable });
-  callbacksRef.current = { onSelectObject, onUnavailable };
+  const reducedMotionRef = useRef(reducedMotion);
+  reducedMotionRef.current = reducedMotion;
+
+  const callbacksRef = useRef({ onSelectObject, onHoverObject, onUnavailable });
+  callbacksRef.current = { onSelectObject, onHoverObject, onUnavailable };
+
+  const controlsCfgRef = useRef({ interactive, enableZoom, minRadius, maxRadius, cursorParallax });
+  controlsCfgRef.current = { interactive, enableZoom, minRadius, maxRadius, cursorParallax };
+
+  const presetsRef = useRef(presets);
+  presetsRef.current = presets;
 
   const sphericalRef = useRef({
     radius: presets[0]?.radius ?? 12,
@@ -53,29 +86,39 @@ export default function Stage3D({
     tz: presets[0]?.target[2] ?? 0,
   });
 
+  const parallaxRef = useRef({ targetX: 0, targetY: 0, currX: 0, currY: 0 });
+  const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
+  const lastHoverIdRef = useRef<string | null>(null);
+
   const applyCameraRef = useRef<() => void>(() => {});
   const tweenCameraRef = useRef<(preset: CameraPreset, instant: boolean) => void>(() => {});
 
   useEffect(() => {
+    if (reducedGraphics) return;
     const host = hostRef.current;
     if (!host || failed) return;
 
     const canvas = document.createElement('canvas');
     let renderer: THREE.WebGLRenderer;
     try {
-      const ctx =
-        canvas.getContext('webgl2', { antialias: !reducedGraphics, powerPreference: 'high-performance' }) ??
-        canvas.getContext('webgl', { antialias: !reducedGraphics });
-      if (!ctx) {
+      const dbgPre =
+        canvas.getContext('webgl2', { alpha, powerPreference: 'high-performance' }) ??
+        canvas.getContext('webgl', { alpha });
+      if (!dbgPre) {
         setFailed(true);
         callbacksRef.current.onUnavailable?.();
         return;
       }
-      renderer = new THREE.WebGLRenderer({ canvas, context: ctx, antialias: !reducedGraphics });
-      renderer.shadowMap.enabled = !reducedGraphics;
+      const dbg = dbgPre.getExtension('WEBGL_debug_renderer_info');
+      const rendererStr = dbg ? String(dbgPre.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : '';
+      const ctx = dbgPre;
+      const isSoftwareGL = /SwiftShader|llvmpipe|Software/i.test(rendererStr);
+      renderer = new THREE.WebGLRenderer({ canvas, context: ctx, antialias: !isSoftwareGL, alpha });
+      renderer.shadowMap.enabled = !isSoftwareGL;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.1;
+      renderer.toneMappingExposure = 1.16;
+      canvas.dataset.softwareGl = isSoftwareGL ? 'true' : 'false';
     } catch {
       setFailed(true);
       callbacksRef.current.onUnavailable?.();
@@ -85,10 +128,15 @@ export default function Stage3D({
     host.append(canvas);
 
     const world = new THREE.Scene();
-    world.background = new THREE.Color(backgroundHex);
+    if (!alpha) {
+      world.background = new THREE.Color(backgroundHex);
+    }
 
-    const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 140);
-    const initial = presets.find((p) => p.id === (activePresetId ?? presets[0]?.id)) ?? presets[0];
+    const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 180);
+    cameraRef.current = camera;
+
+    const initialPresets = presetsRef.current;
+    const initial = initialPresets.find((p) => p.id === (activePresetId ?? initialPresets[0]?.id)) ?? initialPresets[0];
     if (initial) {
       sphericalRef.current = {
         radius: initial.radius,
@@ -102,16 +150,27 @@ export default function Stage3D({
 
     const syncCamera = () => {
       const s = sphericalRef.current;
-      const sinPhi = Math.sin(s.phi);
+      const p = parallaxRef.current;
+      const cp = controlsCfgRef.current.cursorParallax;
+      const px = reducedMotionRef.current ? 0 : p.currX * cp;
+      const py = reducedMotionRef.current ? 0 : p.currY * cp * 0.65;
+      const theta = s.theta + px;
+      const phi = Math.max(0.2, Math.min(Math.PI / 2 - 0.04, s.phi + py));
+      const sinPhi = Math.sin(phi);
       camera.position.set(
-        s.tx + s.radius * sinPhi * Math.sin(s.theta),
-        s.ty + s.radius * Math.cos(s.phi),
-        s.tz + s.radius * sinPhi * Math.cos(s.theta),
+        s.tx + s.radius * sinPhi * Math.sin(theta),
+        s.ty + s.radius * Math.cos(phi),
+        s.tz + s.radius * sinPhi * Math.cos(theta),
       );
       camera.lookAt(s.tx, s.ty, s.tz);
     };
-    applyCameraRef.current = syncCamera;
-    syncCamera();
+
+    const renderOnce = () => {
+      syncCamera();
+      renderer.render(world, camera);
+    };
+
+    applyCameraRef.current = renderOnce;
 
     tweenCameraRef.current = (preset: CameraPreset, instant: boolean) => {
       gsap.killTweensOf(sphericalRef.current);
@@ -124,7 +183,7 @@ export default function Stage3D({
           ty: preset.target[1],
           tz: preset.target[2],
         };
-        syncCamera();
+        renderOnce();
         return;
       }
       gsap.to(sphericalRef.current, {
@@ -134,27 +193,23 @@ export default function Stage3D({
         tx: preset.target[0],
         ty: preset.target[1],
         tz: preset.target[2],
-        duration: 0.72,
+        duration: 0.78,
         ease: 'power3.inOut',
-        onUpdate: syncCamera,
+        onUpdate: renderOnce,
       });
     };
 
     const ctrl = builder(world, THREE);
     controllerRef.current = ctrl;
-    ctrl.applyState?.(stateRef.current, reducedMotion);
-
-    const renderOnce = () => {
-      syncCamera();
-      renderer.render(world, camera);
-    };
+    ctrl.applyState?.(stateRef.current, reducedMotionRef.current);
 
     const resize = () => {
       const { width, height } = host.getBoundingClientRect();
       if (width <= 0 || height <= 0) return;
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, reducedGraphics ? 1 : 1.75));
+      const maxDpr = canvas.dataset.softwareGl === 'true' ? 1 : 1.75;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
       renderer.setSize(width, height, false);
       renderOnce();
     };
@@ -163,7 +218,31 @@ export default function Stage3D({
     const ro = new ResizeObserver(resize);
     ro.observe(host);
 
-    const clock = new THREE.Clock();
+    const onWindowPointer = (ev: PointerEvent) => {
+      if (reducedMotionRef.current || controlsCfgRef.current.cursorParallax <= 0) return;
+      const nx = (ev.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
+      const ny = (ev.clientY / Math.max(1, window.innerHeight)) * 2 - 1;
+      parallaxRef.current.targetX = nx;
+      parallaxRef.current.targetY = ny;
+    };
+    window.addEventListener('pointermove', onWindowPointer, { passive: true });
+
+    const onWheel = (ev: WheelEvent) => {
+      const cfg = controlsCfgRef.current;
+      if (!cfg.interactive || !cfg.enableZoom) return;
+      ev.preventDefault();
+      gsap.killTweensOf(sphericalRef.current);
+      const delta = Math.sign(ev.deltaY) * 0.75;
+      sphericalRef.current.radius = Math.max(
+        cfg.minRadius,
+        Math.min(cfg.maxRadius, sphericalRef.current.radius + delta),
+      );
+      renderOnce();
+    };
+    host.addEventListener('wheel', onWheel, { passive: false });
+
+    const startMs = performance.now();
+    let lastMs = startMs;
     let rafId = 0;
     let visible = true;
 
@@ -175,24 +254,26 @@ export default function Stage3D({
     );
     io.observe(host);
 
-    const needsLoop = Boolean(ctrl.update);
+    const needsLoop = Boolean(ctrl.update) || controlsCfgRef.current.cursorParallax > 0;
     const tick = () => {
       if (!needsLoop) return;
       rafId = requestAnimationFrame(tick);
       if (document.hidden || !visible) return;
-      const dt = Math.min(clock.getDelta(), 0.05);
-      ctrl.update?.(clock.elapsedTime, dt, stateRef.current);
+      const nowMs = performance.now();
+      const dt = Math.min((nowMs - lastMs) / 1000, 0.05);
+      lastMs = nowMs;
+      const elapsed = (nowMs - startMs) / 1000;
+      const p = parallaxRef.current;
+      const k = Math.min(1, dt * 5.5);
+      p.currX += (p.targetX - p.currX) * k;
+      p.currY += (p.targetY - p.currY) * k;
+      if (!reducedMotionRef.current) {
+        ctrl.update?.(elapsed, dt, stateRef.current);
+      }
       renderOnce();
     };
     if (needsLoop) tick();
     else renderOnce();
-
-    // Expone renderOnce vía applyCameraRef para drag / tween en mundos estáticos
-    const origSync = applyCameraRef.current;
-    applyCameraRef.current = () => {
-      origSync();
-      renderer.render(world, camera);
-    };
 
     const onContextLost = (e: Event) => {
       e.preventDefault();
@@ -206,22 +287,42 @@ export default function Stage3D({
       gsap.killTweensOf(sphericalRef.current);
       ro.disconnect();
       io.disconnect();
+      window.removeEventListener('pointermove', onWindowPointer);
+      host.removeEventListener('wheel', onWheel);
       canvas.removeEventListener('webglcontextlost', onContextLost);
       ctrl.dispose?.();
       controllerRef.current = null;
+      cameraRef.current = null;
       applyCameraRef.current = () => {};
+      const disposedGeos = new Set<THREE.BufferGeometry>();
+      const disposedMats = new Set<THREE.Material>();
+      const disposedTexs = new Set<THREE.Texture>();
+      const disposeMat = (m: THREE.Material) => {
+        if (disposedMats.has(m)) return;
+        disposedMats.add(m);
+        const std = m as THREE.MeshStandardMaterial;
+        for (const tex of [std.map, std.alphaMap, std.emissiveMap]) {
+          if (tex && !disposedTexs.has(tex)) {
+            disposedTexs.add(tex);
+            tex.dispose();
+          }
+        }
+        m.dispose();
+      };
       world.traverse((obj) => {
-        const mesh = obj as THREE.Mesh;
-        if (mesh.geometry) mesh.geometry.dispose();
-        const mat = mesh.material;
-        if (Array.isArray(mat)) mat.forEach((m) => m.dispose());
-        else if (mat) mat.dispose();
+        const anyObj = obj as THREE.Mesh & { material?: THREE.Material | THREE.Material[]; geometry?: THREE.BufferGeometry };
+        if (anyObj.geometry && !disposedGeos.has(anyObj.geometry)) {
+          disposedGeos.add(anyObj.geometry);
+          anyObj.geometry.dispose();
+        }
+        if (Array.isArray(anyObj.material)) anyObj.material.forEach(disposeMat);
+        else if (anyObj.material) disposeMat(anyObj.material);
       });
       renderer.dispose();
       renderer.forceContextLoss();
       canvas.remove();
     };
-  }, [builder, backgroundHex, failed, reducedGraphics]);
+  }, [alpha, backgroundHex, builder, failed, reducedGraphics]);
 
   useEffect(() => {
     controllerRef.current?.applyState?.(state, reducedMotion);
@@ -234,6 +335,30 @@ export default function Stage3D({
   }, [activePresetId, resetSignal, presets, reducedMotion]);
 
   const dragRef = useRef({ active: false, pointerId: -1, lastX: 0, lastY: 0, moved: 0 });
+  const raycasterRef = useRef(new THREE.Raycaster());
+
+  const raycastAt = (clientX: number, clientY: number): string | null => {
+    const ctrl = controllerRef.current;
+    const cam = cameraRef.current;
+    const canvas = hostRef.current?.querySelector('canvas');
+    if (!ctrl?.getInteractiveObjects || !cam || !canvas) return null;
+    const objects = ctrl.getInteractiveObjects();
+    if (!objects.length) return null;
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return null;
+    const ndc = new THREE.Vector2(
+      ((clientX - rect.left) / rect.width) * 2 - 1,
+      -((clientY - rect.top) / rect.height) * 2 + 1,
+    );
+    cam.updateMatrixWorld();
+    raycasterRef.current.setFromCamera(ndc, cam);
+    const hits = raycasterRef.current.intersectObjects(objects, true);
+    for (const h of hits) {
+      const id = findSelectId(h.object);
+      if (id) return id;
+    }
+    return null;
+  };
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!interactive) return;
@@ -244,15 +369,34 @@ export default function Stage3D({
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const d = dragRef.current;
-    if (!d.active || d.pointerId !== e.pointerId) return;
-    const dx = e.clientX - d.lastX;
-    const dy = e.clientY - d.lastY;
-    d.moved += Math.hypot(dx, dy);
-    d.lastX = e.clientX;
-    d.lastY = e.clientY;
-    sphericalRef.current.theta -= dx * 0.007;
-    sphericalRef.current.phi = Math.max(0.24, Math.min(Math.PI / 2 - 0.08, sphericalRef.current.phi - dy * 0.005));
-    applyCameraRef.current();
+    if (d.active && d.pointerId === e.pointerId) {
+      const dx = e.clientX - d.lastX;
+      const dy = e.clientY - d.lastY;
+      d.moved += Math.hypot(dx, dy);
+      d.lastX = e.clientX;
+      d.lastY = e.clientY;
+      sphericalRef.current.theta -= dx * 0.0065;
+      sphericalRef.current.phi = Math.max(0.24, Math.min(Math.PI / 2 - 0.06, sphericalRef.current.phi - dy * 0.005));
+      applyCameraRef.current();
+      return;
+    }
+
+    if (callbacksRef.current.onHoverObject || callbacksRef.current.onSelectObject) {
+      const hitId = raycastAt(e.clientX, e.clientY);
+      setHovered(Boolean(hitId));
+      if (hitId !== lastHoverIdRef.current) {
+        lastHoverIdRef.current = hitId;
+        callbacksRef.current.onHoverObject?.(hitId);
+      }
+    }
+  };
+
+  const handlePointerLeave = () => {
+    setHovered(false);
+    if (lastHoverIdRef.current !== null) {
+      lastHoverIdRef.current = null;
+      callbacksRef.current.onHoverObject?.(null);
+    }
   };
 
   const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -263,45 +407,24 @@ export default function Stage3D({
       e.currentTarget.releasePointerCapture(e.pointerId);
     }
 
-    if (d.moved < 6 && callbacksRef.current.onSelectObject && controllerRef.current?.getInteractiveObjects) {
-      const canvas = hostRef.current?.querySelector('canvas');
-      if (!canvas) return;
-      const rect = canvas.getBoundingClientRect();
-      const ndc = new THREE.Vector2(
-        ((e.clientX - rect.left) / rect.width) * 2 - 1,
-        -((e.clientY - rect.top) / rect.height) * 2 + 1,
-      );
-      const s = sphericalRef.current;
-      const cam = new THREE.PerspectiveCamera(36, rect.width / rect.height, 0.1, 140);
-      const sinPhi = Math.sin(s.phi);
-      cam.position.set(
-        s.tx + s.radius * sinPhi * Math.sin(s.theta),
-        s.ty + s.radius * Math.cos(s.phi),
-        s.tz + s.radius * sinPhi * Math.cos(s.theta),
-      );
-      cam.lookAt(s.tx, s.ty, s.tz);
-      cam.updateMatrixWorld();
-
-      const ray = new THREE.Raycaster();
-      ray.setFromCamera(ndc, cam);
-      const hits = ray.intersectObjects(controllerRef.current.getInteractiveObjects(), true);
-      const hit = hits.find((h) => h.object.userData?.selectId || h.object.parent?.userData?.selectId);
-      const foundId = hit?.object.userData?.selectId ?? hit?.object.parent?.userData?.selectId;
-      if (typeof foundId === 'string') {
+    if (d.moved < 6 && callbacksRef.current.onSelectObject) {
+      const foundId = raycastAt(e.clientX, e.clientY);
+      if (foundId) {
         callbacksRef.current.onSelectObject(foundId);
       }
     }
   };
 
-  if (failed) return <>{fallback2D}</>;
+  if (failed || reducedGraphics) return <>{fallback2D}</>;
 
-  // ponytail: eliminado el HUD de botones de cámara/iluminación; el lienzo queda limpio
   return (
     <div
       className="stage-3d"
+      style={{ cursor: hovered ? 'pointer' : interactive ? 'grab' : 'default' }}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
+      onPointerLeave={handlePointerLeave}
     >
       <div ref={hostRef} className="stage-3d" role="img" aria-label={ariaLabel} />
     </div>
