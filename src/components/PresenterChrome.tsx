@@ -38,6 +38,17 @@ export function BottomPerimeter({
     <>
       <footer className="perim-bottom">
         <div className="perim-meta">
+          {scene.index > 0 && (
+            <>
+              <img
+                src="/brand/jichoc-logo.png"
+                alt="Logo JICHOC CONSULTORÍA S.A.S."
+                className="perim-brand-logo"
+                draggable={false}
+              />
+              <span className="perim-sep" aria-hidden="true" />
+            </>
+          )}
           <span className="perim-counter tabular">
             {String(scene.index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
           </span>

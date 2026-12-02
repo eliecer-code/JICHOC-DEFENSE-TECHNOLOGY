@@ -41,9 +41,19 @@ export function Slide01Hero({ scene, reducedMotion, reducedGraphics, resetCount,
       <div className="scene-content" style={{ justifyContent: 'center' }}>
         <div className="hero-veil interactive-zone">
           <div data-motion="lead">
+            <img
+              src="/brand/jichoc-logo.png"
+              alt="Logo JICHOC CONSULTORÍA S.A.S."
+              className="hero-brand-logo"
+              draggable={false}
+            />
             <h1 className="display-hero">{scene.title}</h1>
             <p className="scene-subtitle">{scene.subtitle}</p>
-            <p className="corp-signature">{scene.lead}</p>
+            <p className="corp-signature">
+              {scene.lead}
+              <span className="corp-sig-sep" aria-hidden="true">·</span>
+              <span className="tabular">NIT: 902109372</span>
+            </p>
           </div>
 
           <div style={{ marginTop: 30 }} data-motion="support">

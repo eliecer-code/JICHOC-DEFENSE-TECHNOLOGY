@@ -201,6 +201,22 @@ h1[tabindex="-1"]:focus {
   color: var(--muted);
 }
 
+.perim-brand-logo {
+  display: block;
+  height: clamp(30px, 3.6vh, 42px);
+  width: auto;
+  opacity: 0.92;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.perim-sep {
+  width: 1px;
+  height: 20px;
+  background: var(--rule);
+  flex-shrink: 0;
+}
+
 .perim-counter {
   font-family: var(--font-mono);
   color: var(--fg);
@@ -308,12 +324,27 @@ h1[tabindex="-1"]:focus {
   max-width: 64ch;
 }
 
+.hero-brand-logo {
+  display: block;
+  width: clamp(164px, 14vw, 226px);
+  height: auto;
+  margin-bottom: 22px;
+  user-select: none;
+  filter: drop-shadow(0 8px 24px rgba(4, 10, 20, 0.45));
+}
+
 .corp-signature {
   font-family: var(--font-mono);
   font-size: var(--text-meta);
   letter-spacing: 0.12em;
   color: var(--muted);
   margin: 18px 0 0;
+}
+
+.corp-sig-sep {
+  margin: 0 10px;
+  color: var(--accent);
+  opacity: 0.72;
 }
 
 .btn-accent {
@@ -628,6 +659,13 @@ h1[tabindex="-1"]:focus {
    RESPONSIVE (1920×1080, 1366×768, TABLET/MOBILE) & REDUCED MOTION
    ============================================================================ */
 @media (max-height: 820px) {
+  .hero-brand-logo {
+    width: clamp(132px, 12vw, 176px);
+    margin-bottom: 14px;
+  }
+  .perim-brand-logo {
+    height: 28px;
+  }
   .scene-content {
     padding: 14px clamp(24px, 3vw, 48px) 10px;
     gap: 10px;
