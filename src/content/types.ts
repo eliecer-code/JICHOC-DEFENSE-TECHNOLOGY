@@ -1,20 +1,16 @@
-export type SceneTheme = 'dark' | 'light';
-
-export type ValidationStatus =
-  | 'Conceptual'
-  | 'Documentado'
-  | 'Ilustrativo'
-  | 'Pendiente';
-
 export type MotionIdentity =
-  | 'opening-mask'
-  | 'problem-split'
-  | 'osrf-core'
-  | 'shield-sequence'
-  | 'intel-flow'
-  | 'center-hub'
-  | 'research-timeline'
-  | 'closing-return';
+  | 'hero-reveal'
+  | 'portfolio-converge'
+  | 'core-radiate'
+  | 'shield-map-sync'
+  | 'terrain-ascend'
+  | 'stage-morph'
+  | 'cycle-orchestrate'
+  | 'spacetime-unfold'
+  | 'ecosystem-unite'
+  | 'bridge-align'
+  | 'roadmap-ascend'
+  | 'closing-beacon';
 
 export interface BlockDef {
   id: string;
@@ -30,11 +26,7 @@ export interface SceneDef {
   blockTitle: string;
   title: string;
   subtitle?: string;
-  lead: string;
-  theme: SceneTheme;
-  source: string;
-  validationStatus: ValidationStatus;
-  statusLabel: string;
+  lead?: string;
   motionIdentity: MotionIdentity;
   interactive: boolean;
   presenterNotes: string;

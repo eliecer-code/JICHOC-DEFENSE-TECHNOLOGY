@@ -60,40 +60,28 @@
   --font-sans: "Manrope", "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", Consolas, monospace;
 
-  /* Escala tipográfica optimizada para exposición virtual y pantalla compartida */
-  --text-meta: clamp(0.88rem, 0.94vw, 0.96rem);
-  --text-sm: clamp(0.96rem, 1.04vw, 1.08rem);
-  --text-body: clamp(1.04rem, 1.15vw, 1.2rem);
-  --text-lead: clamp(1.12rem, 1.28vw, 1.34rem);
-  --text-sub: clamp(1.22rem, 1.48vw, 1.56rem);
-  --text-h2: clamp(1.24rem, 1.45vw, 1.52rem);
+  --text-meta: clamp(0.84rem, 0.9vw, 0.94rem);
+  --text-sm: clamp(0.95rem, 1.02vw, 1.06rem);
+  --text-body: clamp(1.02rem, 1.12vw, 1.18rem);
+  --text-lead: clamp(1.1rem, 1.24vw, 1.32rem);
+  --text-sub: clamp(1.16rem, 1.4vw, 1.5rem);
+  --text-h2: clamp(1.2rem, 1.4vw, 1.48rem);
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 
-  --bg: #050C14;
-  --surface: rgba(9, 20, 34, 0.9);
-  --surface-solid: #091422;
-  --fg: #F0F6FC;
-  --muted: #B8CBE0;
-  --accent: #68BBE3;
-  --accent-strong: #92D4F2;
-  --amber: #E49E52;
-  --rule: rgba(104, 187, 227, 0.24);
-  --rule-subtle: rgba(240, 246, 252, 0.14);
-  --shadow-soft: 0 18px 42px -12px rgba(2, 7, 14, 0.62);
-}
-
-[data-scene-theme="light"] {
-  --bg: #F3F7FB;
-  --surface: rgba(255, 255, 255, 0.94);
-  --surface-solid: #FFFFFF;
-  --fg: #0E2235;
-  --muted: #2C4359;
-  --accent: #18648D;
-  --accent-strong: #0E4D70;
-  --amber: #9E5A12;
-  --rule: rgba(14, 34, 53, 0.18);
-  --rule-subtle: rgba(14, 34, 53, 0.1);
-  --shadow-soft: 0 18px 36px -14px rgba(14, 34, 53, 0.16);
+  /* Paleta oficial JICHOC V3 */
+  --bg: #080F1C;
+  --bg-deep: #142638;
+  --surface: rgba(12, 24, 40, 0.78);
+  --surface-strong: rgba(14, 29, 48, 0.92);
+  --surface-solid: #0D1B2E;
+  --fg: #F4F6F8;
+  --muted: #A6B4C3;
+  --accent-tech: #3185B9;
+  --accent: #83B8D8;
+  --accent-strong: #B3D9EE;
+  --rule: rgba(131, 184, 216, 0.22);
+  --rule-subtle: rgba(244, 246, 248, 0.1);
+  --shadow-soft: 0 22px 48px -16px rgba(3, 7, 15, 0.72);
 }
