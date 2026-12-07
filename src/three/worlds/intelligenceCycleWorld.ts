@@ -205,6 +205,7 @@ export const buildIntelligenceCycleWorld: WorldBuilder = (scene, THREE_NS) => {
   // =========================================================================
   const cap5Struct = createLayered4DStructure(THREE_NS);
   cap5Struct.group.scale.setScalar(0.76);
+  cap5Struct.applyChoreography(0.68, 0.8, 0.52, 0.18);
   cap5Struct.group.visible = false;
   scene.add(cap5Struct.group);
 
@@ -288,6 +289,7 @@ export const buildIntelligenceCycleWorld: WorldBuilder = (scene, THREE_NS) => {
 
     const sp = new THREE_NS.Sprite(streamSpriteMat);
     sp.scale.setScalar(0.28);
+    sp.position.copy(curve.getPointAt((0.25 + s * 0.17) % 1));
     cap6Group.add(sp);
     streamSprites.push(sp);
   }
@@ -307,6 +309,27 @@ export const buildIntelligenceCycleWorld: WorldBuilder = (scene, THREE_NS) => {
 
   let activeCap = 'cap-1';
   const dummy = new THREE_NS.Object3D();
+
+  const applyCap2Layout = (t: number) => {
+    // Agrupación progresiva armónica hacia los 3 clústeres
+    const gather = 0.55 + 0.45 * Math.sin(t * 0.95);
+    for (let i = 0; i < patternCount; i++) {
+      const cIdx = i % 3;
+      const center = clusterCenters[cIdx];
+      const a = i * 2.399 + t * 0.45;
+      const spread = (1.85 - gather * 1.15) * (0.4 + ((i * 17) % 60) / 100);
+      dummy.position.set(
+        center.x + Math.cos(a) * spread,
+        center.y + Math.sin(a * 1.7) * spread * 0.75,
+        center.z + Math.sin(a) * spread,
+      );
+      dummy.rotation.set(t + i, t * 0.7, 0);
+      dummy.updateMatrix();
+      patternInst.setMatrixAt(i, dummy.matrix);
+    }
+    patternInst.instanceMatrix.needsUpdate = true;
+  };
+  applyCap2Layout(1.6);
 
   return {
     applyState(state, reduced) {
@@ -346,23 +369,7 @@ export const buildIntelligenceCycleWorld: WorldBuilder = (scene, THREE_NS) => {
         });
         cap1Group.rotation.y = Math.sin(elapsed * 0.25) * 0.16;
       } else if (activeCap === 'cap-2') {
-        // Agrupación progresiva armónica hacia los 3 clústeres
-        const gather = 0.55 + 0.45 * Math.sin(elapsed * 0.95);
-        for (let i = 0; i < patternCount; i++) {
-          const cIdx = i % 3;
-          const center = clusterCenters[cIdx];
-          const a = i * 2.399 + elapsed * 0.45;
-          const spread = (1.85 - gather * 1.15) * (0.4 + ((i * 17) % 60) / 100);
-          dummy.position.set(
-            center.x + Math.cos(a) * spread,
-            center.y + Math.sin(a * 1.7) * spread * 0.75,
-            center.z + Math.sin(a) * spread,
-          );
-          dummy.rotation.set(elapsed + i, elapsed * 0.7, 0);
-          dummy.updateMatrix();
-          patternInst.setMatrixAt(i, dummy.matrix);
-        }
-        patternInst.instanceMatrix.needsUpdate = true;
+        applyCap2Layout(elapsed);
         cap2Group.rotation.y = Math.sin(elapsed * 0.2) * 0.18;
       } else if (activeCap === 'cap-3') {
         cap3Group.rotation.y = elapsed * 0.2;

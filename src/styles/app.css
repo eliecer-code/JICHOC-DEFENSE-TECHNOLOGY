@@ -400,6 +400,46 @@ h1[tabindex="-1"]:focus {
   background: radial-gradient(ellipse at 20% 40%, rgba(8, 15, 28, 0.78) 42%, rgba(8, 15, 28, 0) 88%);
 }
 
+.scene-top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: clamp(16px, 2vw, 32px);
+}
+
+.scene-top-row > .header-veil {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.stage-brief-card {
+  flex: 0 1 clamp(360px, 36vw, 560px);
+  max-width: 560px;
+  padding: 14px 18px;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  backdrop-filter: blur(12px);
+  box-shadow: var(--shadow-soft);
+}
+
+.stage-brief-title {
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.32;
+  color: var(--accent-strong);
+  margin: 0 0 6px;
+  text-wrap: balance;
+}
+
+.stage-brief-body {
+  font-size: var(--text-sm);
+  line-height: 1.46;
+  color: color-mix(in srgb, var(--fg) 84%, var(--muted));
+  margin: 0;
+}
+
 /* Minimal floating caption bar at bottom of 3D scenes */
 .hud-bar {
   display: flex;
@@ -692,9 +732,28 @@ h1[tabindex="-1"]:focus {
   .portfolio-anchor {
     padding: 12px 16px;
   }
+  .stage-brief-card {
+    padding: 11px 15px;
+    flex-basis: clamp(320px, 36vw, 490px);
+  }
+  .stage-brief-title {
+    margin-bottom: 4px;
+  }
+  .stage-brief-body {
+    font-size: var(--text-meta);
+    line-height: 1.42;
+  }
 }
 
 @media (max-width: 1080px) {
+  .scene-top-row {
+    flex-direction: column;
+  }
+  .stage-brief-card {
+    flex: none;
+    width: 100%;
+    max-width: 100%;
+  }
   .portfolio-overlay,
   .map-stage-grid,
   .map-stage-grid--reverse,

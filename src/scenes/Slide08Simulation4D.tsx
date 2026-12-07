@@ -8,12 +8,15 @@ import type { SceneProps } from './types';
 export function Slide08Simulation4D({ scene, reducedMotion, reducedGraphics, resetCount }: SceneProps) {
   const [paused, setPaused] = useState(false);
   const [phaseIdx, setPhaseIdx] = useState(0);
+  // ponytail: reutiliza selectedPhase ya soportado por buildSimulation4DWorld
+  const [selectedPhase, setSelectedPhase] = useState<number | null>(null);
 
   const [lastReset, setLastReset] = useState(resetCount);
   if (resetCount !== lastReset) {
     setLastReset(resetCount);
     setPaused(false);
     setPhaseIdx(0);
+    setSelectedPhase(null);
   }
 
   const handlePhaseChange = useCallback((idx: number) => {
@@ -23,9 +26,10 @@ export function Slide08Simulation4D({ scene, reducedMotion, reducedGraphics, res
   const stageState = useMemo(
     () => ({
       paused,
+      selectedPhase,
       onPhaseChange: handlePhaseChange,
     }),
-    [handlePhaseChange, paused],
+    [handlePhaseChange, paused, selectedPhase],
   );
 
   const currentPhase = simulation4DPhases[phaseIdx] ?? simulation4DPhases[0];
@@ -75,7 +79,14 @@ export function Slide08Simulation4D({ scene, reducedMotion, reducedGraphics, res
               type="button"
               className="pill-btn"
               aria-pressed={paused}
-              onClick={() => setPaused((p) => !p)}
+              onClick={() => {
+                if (paused) {
+                  setSelectedPhase(null);
+                  setPaused(false);
+                } else {
+                  setPaused(true);
+                }
+              }}
             >
               {paused ? 'Reanudar secuencia' : 'Pausar secuencia'}
             </button>
@@ -83,6 +94,24 @@ export function Slide08Simulation4D({ scene, reducedMotion, reducedGraphics, res
         </div>
 
         <div className="hud-bar interactive-zone" data-motion="support">
+          <div className="pill-row" role="group" aria-label="Fases de la simulación espacio-temporal 4D">
+            {simulation4DPhases.map((phase) => (
+              <button
+                key={phase.id}
+                type="button"
+                className="pill-btn"
+                aria-pressed={currentPhase.id === phase.id}
+                onClick={() => {
+                  setSelectedPhase(phase.id);
+                  setPhaseIdx(phase.id);
+                  setPaused(true);
+                }}
+              >
+                <span className="mono tabular">{phase.code}</span> · {phase.label}
+              </button>
+            ))}
+          </div>
+
           <div className="hud-caption">
             <div style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
               <span className="t-meta tabular t-accent">{currentPhase.code} / 06</span>

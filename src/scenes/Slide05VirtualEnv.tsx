@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { FallbackScene2D } from '../components/Fallbacks2D';
 import { LazyStage3D } from '../components/LazyStage3D';
-import { virtualEnvViews } from '../content/portfolioData';
+import { virtualEnvStage01Brief, virtualEnvViews } from '../content/portfolioData';
 import { buildVirtualEnvironmentWorld, virtualEnvPresets } from '../three/worlds/virtualEnvironmentWorld';
 import type { SceneProps } from './types';
 
@@ -37,9 +37,20 @@ export function Slide05VirtualEnv({ scene, reducedMotion, reducedGraphics, reset
       </div>
 
       <div className="scene-content">
-        <div className="header-veil" data-motion="lead">
-          <h1 className="display-title">{scene.title}</h1>
-          {scene.subtitle && <p className="scene-subtitle">{scene.subtitle}</p>}
+        <div className="scene-top-row">
+          <div className="header-veil" data-motion="lead">
+            <h1 className="display-title">{scene.title}</h1>
+            {scene.subtitle && <p className="scene-subtitle">{scene.subtitle}</p>}
+          </div>
+
+          <aside
+            className="stage-brief-card interactive-zone"
+            aria-label={virtualEnvStage01Brief.title}
+            data-motion="support"
+          >
+            <h2 className="stage-brief-title">{virtualEnvStage01Brief.title}</h2>
+            <p className="stage-brief-body">{virtualEnvStage01Brief.description}</p>
+          </aside>
         </div>
 
         <div className="hud-bar interactive-zone" data-motion="support">

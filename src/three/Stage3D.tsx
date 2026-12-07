@@ -258,7 +258,8 @@ export default function Stage3D({
     const tick = () => {
       if (!needsLoop) return;
       rafId = requestAnimationFrame(tick);
-      if (document.hidden || !visible) return;
+      // ponytail: evita re-render ocioso en RAF bajo reducedMotion; resize, state, preset, wheel y drag ya renderizan bajo demanda
+      if (document.hidden || !visible || reducedMotionRef.current) return;
       const nowMs = performance.now();
       const dt = Math.min((nowMs - lastMs) / 1000, 0.05);
       lastMs = nowMs;

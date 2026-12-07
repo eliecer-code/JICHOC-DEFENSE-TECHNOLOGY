@@ -36,11 +36,13 @@ export function Slide12Closing({ scene, reducedMotion, reducedGraphics, resetCou
 
       <div className="scene-content">
         <div className="header-veil" data-motion="lead">
-          <p className="eyebrow" style={{ marginBottom: 6 }}>
-            JICHOC CONSULTORÍA S.A.S. · VISIÓN Y ACCIÓN
-          </p>
           <h1 className="display-title">{scene.title}</h1>
           {scene.subtitle && <p className="scene-subtitle">{scene.subtitle}</p>}
+          <p className="corp-signature">
+            JICHOC CONSULTORÍA S.A.S.
+            <span className="corp-sig-sep" aria-hidden="true">·</span>
+            <span className="tabular">NIT: 902109372</span>
+          </p>
         </div>
 
         <div className="hud-bar interactive-zone" data-motion="support">

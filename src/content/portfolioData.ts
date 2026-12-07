@@ -140,6 +140,12 @@ export const virtualEnvViews: VirtualEnvPresetInfo[] = [
   },
 ];
 
+export const virtualEnvStage01Brief = {
+  title: 'Etapa 01 — Sistema híbrido de radar pasivo e inteligencia espectral OSRF+IA',
+  description:
+    'En esta etapa OSRF SHIELD contempla la investigación y el desarrollo de una arquitectura híbrida de observación electromagnética pasiva, fundamentada en la integración de dos modalidades complementarias: la observación de emisiones radioeléctricas y el análisis de reflexiones de señales electromagnéticas ambientales.',
+} as const;
+
 export interface IntelligenceCapabilityItem {
   id: 'cap-1' | 'cap-2' | 'cap-3' | 'cap-4' | 'cap-5' | 'cap-6';
   index: string;
