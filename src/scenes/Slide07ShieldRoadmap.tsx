@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react';
 import { FallbackScene2D } from '../components/Fallbacks2D';
 import { LazyStage3D } from '../components/LazyStage3D';
-import { roadmapPhases } from '../content/portfolioData';
+import { shieldRoadmapPhases } from '../content/shieldData';
 import { buildRoadmapHorizonWorld, roadmapHorizonPresets } from '../three/worlds/roadmapHorizonWorld';
 import type { SceneProps } from './types';
 
-export function Slide11Roadmap({ scene, reducedMotion, reducedGraphics, resetCount }: SceneProps) {
+export function Slide07ShieldRoadmap({ scene, reducedMotion, reducedGraphics, resetCount }: SceneProps) {
   const [phaseId, setPhaseId] = useState<'phase-1' | 'phase-2' | 'phase-3' | 'phase-4'>('phase-1');
   const [lastReset, setLastReset] = useState(resetCount);
   if (resetCount !== lastReset) {
@@ -13,7 +13,7 @@ export function Slide11Roadmap({ scene, reducedMotion, reducedGraphics, resetCou
     setPhaseId('phase-1');
   }
 
-  const activePhase = roadmapPhases.find((p) => p.id === phaseId) ?? roadmapPhases[0];
+  const activePhase = shieldRoadmapPhases.find((p) => p.id === phaseId) ?? shieldRoadmapPhases[0];
   const stageState = useMemo(() => ({ phaseId }), [phaseId]);
 
   return (
@@ -32,7 +32,7 @@ export function Slide11Roadmap({ scene, reducedMotion, reducedGraphics, resetCou
           maxRadius={19}
           cursorParallax={0.07}
           resetSignal={resetCount}
-          ariaLabel="Horizonte tridimensional ascendente con cuatro fases de despliegue tecnológico de JICHOC"
+          ariaLabel="Horizonte tridimensional ascendente con las cuatro fases de despliegue de OSRF SHIELD"
           fallback2D={<FallbackScene2D title={scene.title} subtitle={activePhase.title} />}
         />
       </div>
@@ -44,8 +44,8 @@ export function Slide11Roadmap({ scene, reducedMotion, reducedGraphics, resetCou
         </div>
 
         <div className="hud-bar interactive-zone" data-motion="support">
-          <div className="pill-row" role="group" aria-label="Fases de despliegue tecnológico">
-            {roadmapPhases.map((phase) => (
+          <div className="pill-row" role="group" aria-label="Fases de despliegue de OSRF SHIELD">
+            {shieldRoadmapPhases.map((phase) => (
               <button
                 key={phase.id}
                 type="button"

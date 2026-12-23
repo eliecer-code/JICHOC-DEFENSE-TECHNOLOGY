@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react';
 import { FallbackScene2D } from '../components/Fallbacks2D';
 import { LazyStage3D } from '../components/LazyStage3D';
-import { closingActions } from '../content/portfolioData';
+import { closingActions } from '../content/shieldData';
 import { buildClosingHorizonWorld, closingHorizonPresets } from '../three/worlds/closingHorizonWorld';
 import type { SceneProps } from './types';
 
-export function Slide12Closing({ scene, reducedMotion, reducedGraphics, resetCount, navigate }: SceneProps) {
-  const [actionId, setActionId] = useState<'session' | 'alliance' | 'ecosystem'>('session');
+export function Slide08Closing({ scene, reducedMotion, reducedGraphics, resetCount, navigate, restartAll }: SceneProps) {
+  const [actionId, setActionId] = useState<'session' | 'scenario' | 'deployment'>('session');
   const [lastReset, setLastReset] = useState(resetCount);
   if (resetCount !== lastReset) {
     setLastReset(resetCount);
@@ -29,7 +29,7 @@ export function Slide12Closing({ scene, reducedMotion, reducedGraphics, resetCou
           interactive={true}
           cursorParallax={0.1}
           resetSignal={resetCount}
-          ariaLabel="Composición tridimensional de cierre estratégico con monolito JICHOC y anillos orbitales de convergencia"
+          ariaLabel="Composición tridimensional de cierre estratégico con monolito JICHOC, barrido radar perimetral y tres balizas de siguiente paso para OSRF SHIELD"
           fallback2D={<FallbackScene2D title={scene.title} subtitle={activeAction.cta} />}
         />
       </div>
@@ -38,6 +38,7 @@ export function Slide12Closing({ scene, reducedMotion, reducedGraphics, resetCou
         <div className="header-veil" data-motion="lead">
           <h1 className="display-title">{scene.title}</h1>
           {scene.subtitle && <p className="scene-subtitle">{scene.subtitle}</p>}
+          {scene.lead && <p className="scene-lead">{scene.lead}</p>}
           <p className="corp-signature">
             JICHOC CONSULTORÍA S.A.S.
             <span className="corp-sig-sep" aria-hidden="true">·</span>
@@ -46,7 +47,7 @@ export function Slide12Closing({ scene, reducedMotion, reducedGraphics, resetCou
         </div>
 
         <div className="hud-bar interactive-zone" data-motion="support">
-          <div className="pill-row" role="group" aria-label="Rutas de vinculación y adopción tecnológica">
+          <div className="pill-row" role="group" aria-label="Rutas de conversación para avanzar con OSRF SHIELD">
             {closingActions.map((item) => (
               <button
                 key={item.id}
@@ -81,16 +82,16 @@ export function Slide12Closing({ scene, reducedMotion, reducedGraphics, resetCou
               <button
                 type="button"
                 className="pill-btn"
-                onClick={() => navigate(8)}
+                onClick={() => navigate(3)}
               >
-                Ver Technology Center
+                Ver entorno radar 3D
               </button>
               <button
                 type="button"
                 className="btn-accent"
-                onClick={() => navigate(1)}
+                onClick={restartAll}
               >
-                Revisar portafolio de productos →
+                Volver al inicio
               </button>
             </div>
           </div>

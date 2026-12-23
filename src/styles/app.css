@@ -395,9 +395,9 @@ h1[tabindex="-1"]:focus {
 
 /* Header veil for full-bleed 3D protagonist slides */
 .header-veil {
-  max-width: 740px;
-  padding: 6px 28px 12px 0;
-  background: radial-gradient(ellipse at 20% 40%, rgba(8, 15, 28, 0.78) 42%, rgba(8, 15, 28, 0) 88%);
+  max-width: 780px;
+  padding: 6px 40px 24px 0;
+  background: radial-gradient(ellipse at 16% 32%, rgba(8, 15, 28, 0.74) 24%, rgba(8, 15, 28, 0) 68%);
 }
 
 .scene-top-row {
@@ -459,35 +459,7 @@ h1[tabindex="-1"]:focus {
   box-shadow: var(--shadow-soft);
 }
 
-/* Portfolio dual spatial overlay (Lámina 02) */
-.portfolio-overlay {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: clamp(32px, 5vw, 96px);
-  align-items: end;
-  margin-top: auto;
-}
-
-.portfolio-anchor {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-  padding: 18px 22px;
-  border-top: 1px solid var(--rule);
-  background: linear-gradient(180deg, rgba(12, 24, 40, 0.72) 0%, rgba(8, 15, 28, 0.88) 100%);
-  backdrop-filter: blur(10px);
-  transition: border-color 220ms var(--ease-out), transform 220ms var(--ease-out), background-color 220ms var(--ease-out);
-  cursor: pointer;
-}
-
-.portfolio-anchor[data-active="true"] {
-  border-top-color: var(--accent);
-  background: linear-gradient(180deg, rgba(20, 38, 56, 0.88) 0%, rgba(12, 24, 40, 0.94) 100%);
-  transform: translateY(-4px);
-}
-
-/* Map + Large 3D Viewer split (Láminas 04, 07, 09 — 3D occupies ~68% right/left) */
+/* Map + Large 3D Viewer split (Lámina 03 — 3D occupies ~66% right) */
 .map-stage-grid {
   display: grid;
   grid-template-columns: minmax(320px, 34%) minmax(0, 66%);
@@ -729,9 +701,6 @@ h1[tabindex="-1"]:focus {
   .hud-caption {
     padding: 10px 16px;
   }
-  .portfolio-anchor {
-    padding: 12px 16px;
-  }
   .stage-brief-card {
     padding: 11px 15px;
     flex-basis: clamp(320px, 36vw, 490px);
@@ -754,7 +723,6 @@ h1[tabindex="-1"]:focus {
     width: 100%;
     max-width: 100%;
   }
-  .portfolio-overlay,
   .map-stage-grid,
   .map-stage-grid--reverse,
   .dialog-blocks {

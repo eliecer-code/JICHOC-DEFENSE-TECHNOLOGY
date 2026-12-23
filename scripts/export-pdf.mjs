@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
 
 const PORT = 4174;
-const TOTAL_SCENES = 12;
+const TOTAL_SCENES = 8;
 const VIEWPORT = { width: 1920, height: 1080 };
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
@@ -22,7 +22,7 @@ function parseCliArgs() {
   const outPath =
     outIdx >= 0 && process.argv[outIdx + 1]
       ? resolve(process.cwd(), process.argv[outIdx + 1])
-      : resolve(projectRoot, 'JICHOC_Presentacion_OSRF_SHIELD_INTELLIGENCE_V3.pdf');
+      : resolve(projectRoot, 'JICHOC_Presentacion_OSRF_SHIELD.pdf');
 
   const previewDir =
     previewIdx >= 0 && process.argv[previewIdx + 1]
@@ -48,35 +48,13 @@ function getSceneViews(sceneNum, compact) {
         },
       ];
     case 2:
-      return [
-        {
-          label: 'Vista general del portafolio',
-          apply: async (page) => {
-            await page.mouse.move(10, 10);
-          },
-        },
-        {
-          label: 'OSRF SHIELD',
-          // ponytail: hover sobre el ancla (nunca click, para permanecer en lámina 02)
-          apply: async (page) => {
-            await page.locator('.portfolio-anchor').nth(0).hover();
-          },
-        },
-        {
-          label: 'OSRF INTELLIGENCE',
-          apply: async (page) => {
-            await page.locator('.portfolio-anchor').nth(1).hover();
-          },
-        },
-      ];
-    case 3:
-      return ['Núcleo OSRF + IA', 'OSRF SHIELD', 'OSRF INTELLIGENCE'].map((label) => ({
+      return ['Núcleo OSRF + IA', 'Radar pasivo', 'Radiofrecuencia', 'Plataformas UAV'].map((label) => ({
         label,
         apply: async (page) => {
           await page.getByRole('button', { name: label, exact: true }).click();
         },
       }));
-    case 4:
+    case 3:
       return [
         {
           label: 'ETAPA 01 · Observación aérea y representación virtual',
@@ -96,90 +74,41 @@ function getSceneViews(sceneNum, compact) {
           await page.getByRole('button', { name: aria, exact: true }).click();
         },
       }));
-    case 5:
+    case 4:
       return ['Vista panorámica', 'Complejo principal', 'Corredor topográfico', 'Perspectiva cenital'].map((label) => ({
         label,
         apply: async (page) => {
           await page.getByRole('button', { name: label, exact: true }).click();
         },
       }));
-    case 6:
-      return [
-        {
-          label: 'Tecnología de radiofrecuencia',
-          apply: async (page) => {
-            await page.getByRole('button', { name: 'Tecnología de radiofrecuencia', exact: true }).click();
-          },
-        },
-        {
-          label: 'Plataformas UAV',
-          apply: async (page) => {
-            await page.getByRole('button', { name: 'Plataformas UAV', exact: true }).click();
-          },
-        },
-      ];
-    case 7:
-      return [
-        '01 · Observación inteligente',
-        '02 · Reconocimiento de patrones',
-        '03 · Razonamiento analítico',
-        '04 · Formulación de hipótesis',
-        '05 · Simulación espacio-temporal',
-        '06 · Asesoramiento inteligente',
-      ].map((label, idx) => ({
-        label,
-        apply: async (page) => {
-          await page.locator('.pill-row .pill-btn').nth(idx).click();
-        },
-      }));
-    case 8:
-      return [
-        '01 · Composición integrada',
-        '02 · Separación de capas',
-        '03 · Estructura tridimensional',
-        '04 · Evolución temporal T',
-        '05 · Reorganización espacial',
-        '06 · Unidad espacio-temporal',
-      ].map((label, idx) => ({
-        label,
-        apply: async (page) => {
-          await page.locator('.pill-row .pill-btn').nth(idx).click();
-        },
-      }));
-    case 9:
-      return [
-        { label: 'OSRF + IA · Ecosistema integrado', aria: 'Integrar ecosistema en OSRF + IA' },
-        { label: 'OSRF SHIELD', aria: 'OSRF SHIELD' },
-        { label: 'OSRF INTELLIGENCE', aria: 'OSRF INTELLIGENCE' },
-        { label: 'Simulation Lab', aria: 'Simulation Lab' },
-        { label: 'Research Center', aria: 'Research Center' },
-      ].map(({ label, aria }) => ({
-        label,
-        apply: async (page) => {
-          await page.getByRole('button', { name: aria, exact: true }).click();
-        },
-      }));
-    case 10:
-      return ['Arquitectura modular', 'Supervisión humana', 'Escalabilidad institucional'].map((label) => ({
+    case 5:
+      return ['Vista general', 'Operador e inhibidor', 'Zona de drones'].map((label) => ({
         label,
         apply: async (page) => {
           await page.getByRole('button', { name: label, exact: true }).click();
         },
       }));
-    case 11:
+    case 6:
+      return ['Vista de mando', 'Muro de pantallas', 'Flota UAV'].map((label) => ({
+        label,
+        apply: async (page) => {
+          await page.getByRole('button', { name: label, exact: true }).click();
+        },
+      }));
+    case 7:
       return [
-        'FASE 01 · Entorno virtual interactivo',
-        'FASE 02 · RF e inteligencia analítica',
-        'FASE 03 · UAV y simulación 4D',
-        'FASE 04 · Technology Center',
+        'FASE 01 · Radar pasivo 3D',
+        'FASE 02 · Dominio RF',
+        'FASE 03 · Flota UAV y mando',
+        'FASE 04 · Protección perimetral',
       ].map((label) => ({
         label,
         apply: async (page) => {
           await page.getByRole('button', { name: label, exact: true }).click();
         },
       }));
-    case 12:
-      return ['Sesión técnica ejecutiva', 'Alianza de desarrollo', 'Adopción modular temprana'].map((label) => ({
+    case 8:
+      return ['Sesión técnica OSRF SHIELD', 'Evaluación de escenario', 'Ruta por etapas'].map((label) => ({
         label,
         apply: async (page) => {
           await page.getByRole('button', { name: label, exact: true }).click();
@@ -291,7 +220,7 @@ async function main() {
     stdio: ['ignore', 'ignore', 'pipe'],
   });
 
-  const tempDir = await mkdtemp(resolve(tmpdir(), 'jichoc-v3-pdf-'));
+  const tempDir = await mkdtemp(resolve(tmpdir(), 'jichoc-shield-pdf-'));
   let browser;
 
   try {
@@ -404,12 +333,12 @@ async function main() {
       '    p = w.add_outline_item(sc["title"], sc["firstPageIdx"])',
       '    if len(sc["views"]) > 1:',
       '        for vw in sc["views"]: w.add_outline_item(vw["label"], vw["pageIndex"], parent=p)',
-      'w.add_metadata({"/Title": "JICHOC DEFENSE TECHNOLOGY - Presentacion Completa V3", "/Author": "JICHOC CONSULTORIA S.A.S."})',
+      'w.add_metadata({"/Title": "JICHOC DEFENSE TECHNOLOGY - OSRF SHIELD", "/Author": "JICHOC CONSULTORIA S.A.S."})',
       'with open(m["outPath"], "wb") as f: w.write(f)',
     ].join('\n');
 
     execFileSync('python', ['-c', finalizePy, manifestPath], { stdio: 'inherit' });
-    console.log(`PDF V3 exportado en: ${outPath} (${slidesImgs.length} páginas)`);
+    console.log(`PDF OSRF SHIELD exportado en: ${outPath} (${slidesImgs.length} páginas)`);
   } finally {
     await browser?.close();
     server.kill();

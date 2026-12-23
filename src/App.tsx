@@ -14,8 +14,6 @@ function parseHashScene(): { index: number; invalid: boolean } {
   return { index: 0, invalid: true };
 }
 
-const TECH_CENTER_INDEX = 8; // Lámina 09 · JICHOC TECHNOLOGY CENTER
-
 export function App() {
   const initial = parseHashScene();
   const [sceneIndex, setSceneIndex] = useState(initial.index);
@@ -31,10 +29,8 @@ export function App() {
     initial.invalid ? 'Enlace no reconocido; se mostró la apertura.' : '',
   );
   const [instantEntrance, setInstantEntrance] = useState(false);
-  const [returnScene, setReturnScene] = useState<number | null>(null);
   const [globalEpoch, setGlobalEpoch] = useState(0);
   const [sceneResets, setSceneResets] = useState<Record<number, number>>({});
-  const [sceneInitialMode, setSceneInitialMode] = useState<string | undefined>(undefined);
 
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const focusStageRef = useRef(false);
@@ -42,25 +38,15 @@ export function App() {
   const reducedMotion = manualReducedMotion || systemReduced;
   const activeScene = scenes[sceneIndex] ?? scenes[0];
 
-  const navigate = useCallback(
-    (nextIndex: number, opts?: { instant?: boolean; returnOrigin?: boolean; initialMode?: string }) => {
-      if (nextIndex < 0 || nextIndex >= scenes.length) return;
-      const target = scenes[nextIndex];
-      if (opts?.returnOrigin && sceneIndex !== nextIndex) {
-        setReturnScene(sceneIndex);
-      } else if (nextIndex === TECH_CENTER_INDEX) {
-        setReturnScene(null);
-      }
-
-      history.pushState(null, '', `#${target.id}`);
-      focusStageRef.current = true;
-      setInstantEntrance(Boolean(opts?.instant));
-      setSceneInitialMode(opts?.initialMode);
-      setNotice('');
-      setSceneIndex(nextIndex);
-    },
-    [sceneIndex],
-  );
+  const navigate = useCallback((nextIndex: number, opts?: { instant?: boolean }) => {
+    if (nextIndex < 0 || nextIndex >= scenes.length) return;
+    const target = scenes[nextIndex];
+    history.pushState(null, '', `#${target.id}`);
+    focusStageRef.current = true;
+    setInstantEntrance(Boolean(opts?.instant));
+    setNotice('');
+    setSceneIndex(nextIndex);
+  }, []);
 
   const toggleFullscreen = useCallback(async () => {
     try {
@@ -83,7 +69,6 @@ export function App() {
   const restartPresentation = useCallback(() => {
     setGlobalEpoch((e) => e + 1);
     setSceneResets({});
-    setReturnScene(null);
     setMenuOpen(false);
     navigate(0, { instant: true });
   }, [navigate]);
@@ -97,7 +82,6 @@ export function App() {
       if (parsed.invalid) setNotice('Enlace no válido; se mostró la lámina 01.');
       focusStageRef.current = parsed.index !== sceneIndex;
       setInstantEntrance(true);
-      setSceneInitialMode(undefined);
       setSceneIndex(parsed.index);
     };
 
@@ -169,11 +153,6 @@ export function App() {
         setNotesOpen((v) => !v);
         return;
       }
-      if (keyLower === 't') {
-        e.preventDefault();
-        navigate(TECH_CENTER_INDEX, { instant: true, returnOrigin: true });
-        return;
-      }
       if (keyLower === 'r' && activeScene.interactive) {
         e.preventDefault();
         resetCurrentScene();
@@ -210,7 +189,6 @@ export function App() {
             reducedMotion={reducedMotion}
             reducedGraphics={reducedGraphics}
             resetCount={sceneResets[activeScene.index] ?? 0}
-            initialMode={sceneInitialMode}
             instantEntrance={instantEntrance}
             navigate={navigate}
             restartAll={restartPresentation}
@@ -221,20 +199,12 @@ export function App() {
       <BottomPerimeter
         scene={activeScene}
         total={scenes.length}
-        returnScene={returnScene}
         notesOpen={notesOpen}
         isFullscreen={isFullscreen}
         menuButtonRef={menuButtonRef}
         onPrev={() => navigate(sceneIndex - 1, { instant: true })}
         onNext={() => navigate(sceneIndex + 1, { instant: true })}
         onOpenMenu={() => setMenuOpen(true)}
-        onReturnOrigin={() => {
-          if (returnScene !== null) {
-            const origin = returnScene;
-            setReturnScene(null);
-            navigate(origin, { instant: true });
-          }
-        }}
         onToggleNotes={() => setNotesOpen((v) => !v)}
         onToggleFullscreen={toggleFullscreen}
         onResetScene={resetCurrentScene}
