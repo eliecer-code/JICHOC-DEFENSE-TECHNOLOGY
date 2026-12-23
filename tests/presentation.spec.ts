@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { scenes } from '../src/content/scenes';
+import { virtualEnvStage01Brief } from '../src/content/shieldData';
 
 const expectedTitles = scenes.map((s) => s.title);
 
@@ -24,9 +25,30 @@ const PROHIBITED_PUBLIC_PATTERNS: RegExp[] = [
   /\bel mentalista\b/i,
 ];
 
-function assertNoProhibitedTerms(text: string, contextLabel: string) {
-  for (const rx of PROHIBITED_PUBLIC_PATTERNS) {
+const PROHIBITED_OTHER_PRODUCT_PATTERNS: RegExp[] = [
+  /\bOSRF\s+INTELLIGENCE\b/i,
+  /\bportafolio\b/i,
+  /\bdos\s+productos\b/i,
+  /\bdos\s+plataformas\b/i,
+  /\bTechnology\s+Center\b/i,
+  /\bSimulation\s+Lab\b/i,
+  /\breconstrucci[oó]n\s+espacio-temporal\s+4D\b/i,
+];
+
+function assertNoProhibitedTerms(text: string, contextLabel: string, allowApprovedStage01Brief = false) {
+  // Ninguna mención a otros productos en ningún contexto (ni siquiera en Etapa 01)
+  for (const rx of PROHIBITED_OTHER_PRODUCT_PATTERNS) {
     const match = rx.exec(text);
+    expect(match, `Mención prohibida a otro producto "${match?.[0]}" detectada en ${contextLabel}`).toBeNull();
+  }
+
+  // En Lámina 04 se excluye únicamente la frase literal aprobada del brief Etapa 01
+  const sanitized = allowApprovedStage01Brief
+    ? text.replace(virtualEnvStage01Brief.description, '')
+    : text;
+
+  for (const rx of PROHIBITED_PUBLIC_PATTERNS) {
+    const match = rx.exec(sanitized);
     expect(match, `Término prohibido "${match?.[0]}" detectado en ${contextLabel}`).toBeNull();
   }
 }
@@ -59,7 +81,7 @@ test('servidor local offline aplica CSP estricto, bloquea archivos internos y si
   expect((await request.get('/fonts/jetbrains-mono-latin-400-normal.woff2')).status()).toBe(200);
 });
 
-test('recorre las 9 láminas V3 con Three.js activo, cero errores, cero recursos externos, auditoría léxica y capturas', async ({
+test('recorre las 8 láminas OSRF SHIELD con Three.js activo, cero errores, cero recursos externos, auditoría léxica y capturas', async ({
   page,
 }, testInfo) => {
   const errors: string[] = [];
@@ -84,13 +106,13 @@ test('recorre las 9 láminas V3 con Three.js activo, cero errores, cero recursos
 
   const is1080 = testInfo.project.name === 'chromium-1080p';
   const is1366 = testInfo.project.name === 'chromium-1366';
-  const outDir = resolve('artifacts/v3-comparison/after');
+  const outDir = resolve('artifacts/shield-standalone');
   if (is1080 || is1366) {
     test.setTimeout(240_000);
     await mkdir(outDir, { recursive: true });
   }
 
-  expect(expectedTitles).toHaveLength(9);
+  expect(expectedTitles).toHaveLength(8);
 
   await page.goto('/#01');
   await page.evaluate(() => document.fonts.ready);
@@ -99,10 +121,9 @@ test('recorre las 9 láminas V3 con Three.js activo, cero errores, cero recursos
     const id = String(i + 1).padStart(2, '0');
     const h1 = page.getByRole('heading', { level: 1 });
     await expect(h1).toHaveText(expectedTitles[i]);
-    await expect(page.locator('.perim-counter')).toHaveText(`${id} / 09`);
+    await expect(page.locator('.perim-counter')).toHaveText(`${id} / 08`);
     await expect(page.locator('.perim-projection-note')).toHaveText('Visualización de la tecnología proyectada');
 
-    // Verificar presencia de un único canvas Three.js WebGL activo y protagonista (>=65% en visor o pantalla completa)
     await waitWebGLReady(page);
     const canvasMetrics = await page.evaluate(() => {
       const canvases = Array.from(document.querySelectorAll('canvas'));
@@ -121,20 +142,18 @@ test('recorre las 9 láminas V3 con Three.js activo, cero errores, cero recursos
     );
     expect(canvasMetrics.height, `Alto protagonista del 3D en lámina ${id}`).toBeGreaterThan(300);
 
-    // Sin overflow horizontal
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
     );
     expect(overflow, `Overflow horizontal en lámina ${id}`).toBe(false);
 
-    // Auditoría léxica de texto público visible y notas del expositor
     const visibleText = await page.locator('body').innerText();
-    assertNoProhibitedTerms(visibleText, `Lámina ${id} (vista pública)`);
+    assertNoProhibitedTerms(visibleText, `Lámina ${id} (vista pública)`, id === '04');
 
     if (is1080) {
-      await page.screenshot({ path: resolve(outDir, `v3-slide-${id}.png`), fullPage: false, animations: 'disabled' });
+      await captureStable(page, resolve(outDir, `shield-slide-${id}.png`));
     } else if (is1366) {
-      await page.screenshot({ path: resolve(outDir, `v3-1366-slide-${id}.png`), fullPage: false, animations: 'disabled' });
+      await captureStable(page, resolve(outDir, `shield-1366-slide-${id}.png`));
     }
 
     if (i < expectedTitles.length - 1) {
@@ -142,75 +161,68 @@ test('recorre las 9 láminas V3 con Three.js activo, cero errores, cero recursos
     }
   }
 
-  await expect(page).toHaveURL(/#09$/);
-  await page.keyboard.press('ArrowLeft');
   await expect(page).toHaveURL(/#08$/);
+  await page.keyboard.press('ArrowLeft');
+  await expect(page).toHaveURL(/#07$/);
   await page.keyboard.press('Home');
   await expect(page).toHaveURL(/#01$/);
   await page.keyboard.press('End');
-  await expect(page).toHaveURL(/#09$/);
+  await expect(page).toHaveURL(/#08$/);
 
   expect(externalRequests).toEqual([]);
   expect(failedRequests).toEqual([]);
   expect(errors).toEqual([]);
 });
 
-test('interacciones y capturas de estados en Portafolio, Núcleo OSRF y OSRF SHIELD (02–06)', async ({
+test('interacciones y capturas de estados en Apertura, Núcleo OSRF + IA, Arquitectura y Radar (01–04)', async ({
   page,
 }, testInfo) => {
   test.setTimeout(240_000);
   const is1080 = testInfo.project.name === 'chromium-1080p';
-  const statesDir = resolve('artifacts/v3-comparison/after/states');
-  if (is1080) {
-    await mkdir(statesDir, { recursive: true });
-  }
+  const statesDir = resolve('artifacts/shield-standalone/states');
+  if (is1080) await mkdir(statesDir, { recursive: true });
 
-  // 1. Portafolio (Lámina 02): hover y navegación directa a ambos productos
-  await page.goto('/#02');
+  // 1. Portada (01) -> Explorar OSRF SHIELD -> #02
+  await page.goto('/#01');
   await waitWebGLReady(page);
-  await page.getByRole('heading', { level: 2, name: 'OSRF SHIELD', exact: true }).hover();
-  await page.waitForTimeout(220);
-  if (is1080) await page.screenshot({ path: resolve(statesDir, '02-portfolio-hover-shield.png'), animations: 'disabled' });
-
-  await page.getByRole('heading', { level: 2, name: 'OSRF INTELLIGENCE', exact: true }).hover();
-  await page.waitForTimeout(220);
-  if (is1080) await page.screenshot({ path: resolve(statesDir, '02-portfolio-hover-intelligence.png'), animations: 'disabled' });
-
   await page.getByRole('button', { name: 'Explorar OSRF SHIELD →' }).click();
+  await expect(page).toHaveURL(/#02$/);
+
+  // 2. Núcleo OSRF + IA (02): 4 pilares y navegación directa
+  await waitWebGLReady(page);
+  for (const label of ['Radar pasivo', 'Radiofrecuencia', 'Plataformas UAV', 'Núcleo OSRF + IA']) {
+    await page.getByRole('button', { name: label, exact: true }).click();
+    assertNoProhibitedTerms(await page.locator('body').innerText(), `Lámina 02 (${label})`);
+    await page.waitForTimeout(180);
+    if (is1080 && label === 'Radar pasivo') {
+      await captureStable(page, resolve(statesDir, '02-core-radar.png'));
+    }
+  }
+  await page.getByRole('button', { name: 'Radar pasivo', exact: true }).click();
+  await page.getByRole('button', { name: 'Ir a radar pasivo 3D →' }).click();
   await expect(page).toHaveURL(/#04$/);
 
-  await page.goto('/#02');
-  await page.getByRole('button', { name: 'Explorar OSRF INTELLIGENCE →' }).click();
-  await expect(page).toHaveURL(/#07$/);
-
-  // 2. Núcleo OSRF + IA (Lámina 03): enfoques interactivos y ausencia de paneles eliminados
+  // 3. OSRF SHIELD mapa 3 etapas (03)
   await page.goto('/#03');
   await waitWebGLReady(page);
-  await expect(page.getByText(/ESPECIFICACIÓN/i)).toHaveCount(0);
-  await expect(page.getByText(/Pendiente/i)).toHaveCount(0);
-  await page.getByRole('button', { name: 'OSRF SHIELD', exact: true }).click();
-  await page.waitForTimeout(220);
-  if (is1080) await page.screenshot({ path: resolve(statesDir, '03-core-focus-shield.png'), animations: 'disabled' });
-
-  // 3. OSRF SHIELD (Lámina 04): mapa de 3 etapas controla el visor 3D
-  await page.goto('/#04');
-  await waitWebGLReady(page);
   const shieldMapStages = [
-    { aria: 'ETAPA 01: Observación aérea y representación virtual', heading: 'Etapa 01 — Observación aérea y representación virtual', file: '04-shield-stage-01.png' },
-    { aria: 'ETAPA 02: Tecnología de radiofrecuencia', heading: 'Etapa 02 — Tecnología de radiofrecuencia', file: '04-shield-stage-02.png' },
-    { aria: 'ETAPA 03: Plataformas UAV', heading: 'Etapa 03 — Plataformas UAV', file: '04-shield-stage-03.png' },
+    { aria: 'ETAPA 01: Observación aérea y representación virtual', heading: 'Etapa 01 — Observación aérea y representación virtual', target: /#04$/ },
+    { aria: 'ETAPA 02: Tecnología de radiofrecuencia', heading: 'Etapa 02 — Tecnología de radiofrecuencia', target: /#05$/ },
+    { aria: 'ETAPA 03: Plataformas UAV', heading: 'Etapa 03 — Plataformas UAV', target: /#06$/ },
   ];
   for (const st of shieldMapStages) {
     await page.getByRole('button', { name: st.aria }).click();
     await expect(page.getByRole('heading', { level: 2, name: st.heading })).toBeVisible();
-    assertNoProhibitedTerms(await page.locator('body').innerText(), `Lámina 04 (${st.heading})`);
-    await page.waitForTimeout(220);
-    if (is1080) await page.screenshot({ path: resolve(statesDir, st.file), animations: 'disabled' });
+    assertNoProhibitedTerms(await page.locator('body').innerText(), `Lámina 03 (${st.heading})`);
   }
+  await page.getByRole('button', { name: 'ETAPA 02: Tecnología de radiofrecuencia' }).click();
+  await page.getByRole('button', { name: 'Ver escena de radiofrecuencia →' }).click();
+  await expect(page).toHaveURL(/#05$/);
 
-  // 4. Entorno virtual (Lámina 05): rotación directa, zoom wheel, vistas arquitectónicas y restablecimiento
-  await page.goto('/#05');
+  // 4. Entorno virtual radar pasivo (04): rotación, zoom, vistas y restablecer
+  await page.goto('/#04');
   await waitWebGLReady(page);
+  await expect(page.getByRole('heading', { level: 2, name: virtualEnvStage01Brief.title })).toBeVisible();
   const canvasBox = await page.locator('.stage-3d canvas').boundingBox();
   expect(canvasBox).not.toBeNull();
   if (canvasBox) {
@@ -220,108 +232,92 @@ test('interacciones y capturas de estados en Portafolio, Núcleo OSRF y OSRF SHI
     await page.mouse.up();
     await page.mouse.wheel(0, -240);
   }
-  await page.getByRole('button', { name: 'Complejo principal', exact: true }).click();
-  await page.waitForTimeout(240);
-  if (is1080) await page.screenshot({ path: resolve(statesDir, '05-virtual-env-central.png'), animations: 'disabled' });
+  await page.getByRole('button', { name: 'Perspectiva cenital', exact: true }).click();
+  await page.waitForTimeout(220);
+  if (is1080) await captureStable(page, resolve(statesDir, '04-radar-elevated.png'));
   await page.getByRole('button', { name: 'Restablecer vista', exact: true }).click();
-
-  // 5. Radiofrecuencia y Plataformas UAV (Lámina 06): transición 3D entre Escena A y Escena B
-  await page.goto('/#06');
-  await waitWebGLReady(page);
-  if (is1080) await page.screenshot({ path: resolve(statesDir, '06-stage-rf-waves.png'), animations: 'disabled' });
-  await page.getByRole('button', { name: 'Plataformas UAV', exact: true }).click();
-  await expect(page.getByText('Etapa 03 · Plataformas UAV')).toBeVisible();
-  assertNoProhibitedTerms(await page.locator('body').innerText(), 'Lámina 06 (Plataformas UAV)');
-  await page.waitForTimeout(260);
-  if (is1080) await page.screenshot({ path: resolve(statesDir, '06-stage-uav-showcase.png'), animations: 'disabled' });
 });
 
-test('interacciones y capturas de estados en OSRF INTELLIGENCE (07)', async ({ page }, testInfo) => {
-  test.setTimeout(300_000);
-  const is1080 = testInfo.project.name === 'chromium-1080p';
-  const statesDir = resolve('artifacts/v3-comparison/after/states');
-  if (is1080) {
-    await mkdir(statesDir, { recursive: true });
-  }
-
-  // 6. OSRF INTELLIGENCE (Lámina 07): ciclo de 6 capacidades transforma la escena 3D
-  await page.goto('/#07');
-  await waitWebGLReady(page);
-  const caps = [
-    { idx: '01', name: 'Observación inteligente' },
-    { idx: '02', name: 'Reconocimiento de patrones' },
-    { idx: '03', name: 'Razonamiento analítico' },
-    { idx: '04', name: 'Formulación de hipótesis' },
-    { idx: '05', name: 'Simulación espacio-temporal' },
-    { idx: '06', name: 'Asesoramiento inteligente' },
-  ];
-  for (const cap of caps) {
-    await page.getByRole('button', { name: `Capacidad ${cap.idx}: ${cap.name}` }).click();
-    await expect(page.getByRole('heading', { level: 2, name: cap.name })).toBeVisible();
-    assertNoProhibitedTerms(await page.locator('body').innerText(), `Lámina 07 (${cap.name})`);
-    await page.waitForTimeout(220);
-    if (is1080) await captureStable(page, resolve(statesDir, `07-intelligence-cap-${cap.idx}.png`));
-  }
-});
-
-test('interacciones y capturas de estados en Simulación 4D y Technology Center (08–09)', async ({
+test('interacciones y capturas de estados en RF (05), UAV (06), Hoja de Ruta (07) y Siguiente Paso (08)', async ({
   page,
 }, testInfo) => {
-  test.setTimeout(300_000);
+  test.setTimeout(240_000);
   const is1080 = testInfo.project.name === 'chromium-1080p';
-  const statesDir = resolve('artifacts/v3-comparison/after/states');
-  if (is1080) {
-    await mkdir(statesDir, { recursive: true });
+  const statesDir = resolve('artifacts/shield-standalone/states');
+  if (is1080) await mkdir(statesDir, { recursive: true });
+
+  // 5. Etapa 02 · Radiofrecuencia (05)
+  await page.goto('/#05');
+  await waitWebGLReady(page);
+  for (const label of ['Vista general', 'Operador e inhibidor', 'Zona de drones']) {
+    await page.getByRole('button', { name: label, exact: true }).click();
+    assertNoProhibitedTerms(await page.locator('body').innerText(), `Lámina 05 (${label})`);
+    await page.waitForTimeout(220);
+    if (is1080 && label === 'Operador e inhibidor') {
+      await captureStable(page, resolve(statesDir, '05-rf-operator.png'));
+    }
   }
 
-  // 7. Simulación 4D (Lámina 08): ausencia de sliders/tablas eliminadas y control discreto de secuencia
+  // 6. Etapa 03 · Plataformas UAV (06)
+  await page.goto('/#06');
+  await waitWebGLReady(page);
+  for (const label of ['Vista de mando', 'Muro de pantallas', 'Flota UAV']) {
+    await page.getByRole('button', { name: label, exact: true }).click();
+    assertNoProhibitedTerms(await page.locator('body').innerText(), `Lámina 06 (${label})`);
+    await page.waitForTimeout(220);
+    if (is1080 && label === 'Muro de pantallas') {
+      await captureStable(page, resolve(statesDir, '06-uav-screens.png'));
+    }
+  }
+
+  // 7. Hoja de ruta de OSRF SHIELD (07)
+  await page.goto('/#07');
+  await waitWebGLReady(page);
+  for (const phaseLabel of [
+    'FASE 01 · Radar pasivo 3D',
+    'FASE 02 · Dominio RF',
+    'FASE 03 · Flota UAV y mando',
+    'FASE 04 · Protección perimetral',
+  ]) {
+    await page.getByRole('button', { name: phaseLabel, exact: true }).click();
+    assertNoProhibitedTerms(await page.locator('body').innerText(), `Lámina 07 (${phaseLabel})`);
+    await page.waitForTimeout(180);
+  }
+  if (is1080) await captureStable(page, resolve(statesDir, '07-roadmap-phase-04.png'));
+
+  // 8. Siguiente paso (08): 3 rutas OSRF SHIELD + botones limpios
   await page.goto('/#08');
   await waitWebGLReady(page);
-  await expect(page.locator('input[type="range"]')).toHaveCount(0);
-  await expect(page.getByText(/capacidad y demanda/i)).toHaveCount(0);
-  await page.getByRole('button', { name: 'Pausar secuencia', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Reanudar secuencia', exact: true })).toBeVisible();
-  if (is1080) await captureStable(page, resolve(statesDir, '08-simulation-4d-paused.png'));
-  await page.getByRole('button', { name: 'Reanudar secuencia', exact: true }).click();
-
-  // 8. JICHOC TECHNOLOGY CENTER (Lámina 09): 4 nodos del mapa + ecosistema integrado
-  await page.goto('/#09');
-  await waitWebGLReady(page);
-  const tcNodes = [
-    { aria: 'OSRF SHIELD', file: '09-techcenter-shield.png' },
-    { aria: 'OSRF INTELLIGENCE', file: '09-techcenter-intelligence.png' },
-    { aria: 'Simulation Lab', file: '09-techcenter-simlab.png' },
-    { aria: 'Research Center', file: '09-techcenter-research.png' },
-  ];
-  for (const nd of tcNodes) {
-    await page.getByRole('button', { name: nd.aria, exact: true }).click();
-    assertNoProhibitedTerms(await page.locator('body').innerText(), `Lámina 09 (${nd.aria})`);
-    await page.waitForTimeout(220);
-    if (is1080) await captureStable(page, resolve(statesDir, nd.file));
+  for (const routeLabel of ['Sesión técnica OSRF SHIELD', 'Evaluación de escenario', 'Ruta por etapas']) {
+    await page.getByRole('button', { name: routeLabel, exact: true }).click();
+    assertNoProhibitedTerms(await page.locator('body').innerText(), `Lámina 08 (${routeLabel})`);
+    await page.waitForTimeout(180);
   }
-  await page.getByRole('button', { name: 'Integrar ecosistema en OSRF + IA', exact: true }).click();
-  assertNoProhibitedTerms(await page.locator('body').innerText(), 'Lámina 09 (Ecosistema integrado)');
-  await page.waitForTimeout(220);
-  if (is1080) await captureStable(page, resolve(statesDir, '09-techcenter-ecosystem.png'));
+  await page.getByRole('button', { name: 'Ver entorno radar 3D', exact: true }).click();
+  await expect(page).toHaveURL(/#04$/);
+
+  await page.goto('/#08');
+  await page.getByRole('button', { name: 'Volver al inicio', exact: true }).click();
+  await expect(page).toHaveURL(/#01$/);
 });
 
-test('índice (M), notas (N), atajo T al Technology Center, pantalla completa (F), movimiento reducido, pérdida WebGL, 4K y FPS', async ({
+test('índice (M), notas (N), sin atajo T, pantalla completa (F), movimiento reducido, pérdida WebGL, 4K y FPS', async ({
   page,
 }, testInfo) => {
   await page.goto('/#03');
   await waitWebGLReady(page);
 
-  // Índice (M) y auditoría léxica del modal
+  // Índice (M) y auditoría léxica completa
   const menuBtn = page.getByRole('button', { name: 'Índice', exact: true });
   await menuBtn.click();
   await expect(page.getByRole('dialog')).toBeVisible();
-  await expect(page.getByText('Índice de la presentación (9 láminas)')).toBeVisible();
+  await expect(page.getByText('Índice de la presentación (8 láminas)')).toBeVisible();
   assertNoProhibitedTerms(await page.getByRole('dialog').innerText(), 'Modal Índice');
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).not.toBeVisible();
   await expect(menuBtn).toBeFocused();
 
-  // Notas del expositor (N) sin expresiones académicas prohibidas
+  // Notas del expositor (N)
   await page.getByRole('button', { name: 'Notas', exact: true }).click();
   const notesDrawer = page.getByRole('complementary', { name: 'Notas del expositor' });
   await expect(notesDrawer).toBeVisible();
@@ -329,15 +325,13 @@ test('índice (M), notas (N), atajo T al Technology Center, pantalla completa (F
   await page.keyboard.press('Escape');
   await expect(notesDrawer).not.toBeVisible();
 
-  // Atajo T hacia JICHOC TECHNOLOGY CENTER (#09) y retorno al origen (#03)
+  // Confirmar que el atajo T (antiguo Technology Center) ya no navega
   await page.keyboard.press('t');
-  await expect(page).toHaveURL(/#09$/);
-  await page.getByRole('button', { name: /Volver a 03/ }).click();
   await expect(page).toHaveURL(/#03$/);
 
-  // Medición de FPS y movimiento real de animación 3D en chromium-1080p
+  // Medición de FPS en Lámina 05 (inhibidor RF)
   if (testInfo.project.name === 'chromium-1080p') {
-    await page.goto('/#06');
+    await page.goto('/#05');
     await waitWebGLReady(page);
     const perf = await page.evaluate(async () => {
       const canvas = document.querySelector('canvas');
@@ -365,12 +359,12 @@ test('índice (M), notas (N), atajo T al Technology Center, pantalla completa (F
         activeCanvases: document.querySelectorAll('canvas').length,
       };
     });
-    await mkdir(resolve('artifacts/v3-comparison'), { recursive: true });
-    await writeFile(resolve('artifacts/v3-comparison/perf-metrics.json'), JSON.stringify(perf, null, 2), 'utf8');
+    await mkdir(resolve('artifacts/shield-standalone'), { recursive: true });
+    await writeFile(resolve('artifacts/shield-standalone/perf-metrics.json'), JSON.stringify(perf, null, 2), 'utf8');
     expect(perf.framesSampled).toBeGreaterThanOrEqual(perf.softwareRasterizer ? 2 : 20);
     expect(perf.activeCanvases).toBe(1);
 
-    // Verificación 4K sin recortes ni overflow (antes de entrar en fullscreen)
+    // Verificación 4K sin overflow
     await page.setViewportSize({ width: 3840, height: 2160 });
     await page.goto('/#01');
     const overflow4k = await page.evaluate(
@@ -380,8 +374,8 @@ test('índice (M), notas (N), atajo T al Technology Center, pantalla completa (F
     await page.setViewportSize({ width: 1920, height: 1080 });
   }
 
-  // Movimiento reducido y modo respaldo 2D ante ausencia/pérdida de WebGL
-  await page.goto('/#05');
+  // Fallback 2D ante pérdida de contexto WebGL
+  await page.goto('/#04');
   await waitWebGLReady(page);
   await page.evaluate(() => {
     const canvas = document.querySelector('canvas');
@@ -389,13 +383,14 @@ test('índice (M), notas (N), atajo T al Technology Center, pantalla completa (F
   });
   await expect(page.getByRole('img', { name: /Alternativa vectorial/ })).toBeVisible();
 
+  // Movimiento reducido
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(page.locator('.deck')).toHaveClass(/reduce-motion/);
 
-  // Enlaces fuera de rango redirigen limpiamente a la apertura (#01)
+  // Enlaces fuera de rango redirigen limpiamente a apertura (#01)
   await page.goto('/#15');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(expectedTitles[0]);
 
-  // Pantalla completa (botón F) al cierre para no alterar setViewportSize previo
+  // Pantalla completa
   await page.getByRole('button', { name: 'Pantalla completa', exact: true }).click();
 });

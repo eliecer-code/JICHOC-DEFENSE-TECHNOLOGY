@@ -1,12 +1,12 @@
 import { useMemo, useRef, useState } from 'react';
 import { FallbackScene2D } from '../components/Fallbacks2D';
 import { LazyStage3D } from '../components/LazyStage3D';
-import { shieldStageItems } from '../content/portfolioData';
+import { shieldStageItems } from '../content/shieldData';
 import { useSvgPathReveal } from '../motion/motion';
 import { buildShieldStagesWorld, shieldStagesPresets } from '../three/worlds/shieldStagesWorld';
 import type { SceneProps } from './types';
 
-export function Slide04ShieldOverview({
+export function Slide03ShieldOverview({
   scene,
   reducedMotion,
   reducedGraphics,
@@ -35,7 +35,6 @@ export function Slide04ShieldOverview({
         </div>
 
         <div className="map-stage-grid interactive-zone">
-          {/* Controlador izquierdo: Mapa arquitectónico de las 3 etapas */}
           <div className="map-column" style={{ justifyContent: 'center', gap: 22 }} data-motion="support">
             <svg
               ref={svgRef}
@@ -177,7 +176,6 @@ export function Slide04ShieldOverview({
             </p>
           </div>
 
-          {/* Visor Three.js de gran formato */}
           <div className="viewer-frame" data-motion="visual">
             <div className="viewer-canvas-wrap">
               <LazyStage3D
@@ -206,7 +204,7 @@ export function Slide04ShieldOverview({
               <button
                 type="button"
                 className="btn-accent"
-                onClick={() => navigate(activeStage.detailSceneIndex, { initialMode: activeStage.detailMode })}
+                onClick={() => navigate(activeStage.detailSceneIndex)}
               >
                 {activeStage.detailCta}
               </button>

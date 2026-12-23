@@ -5,19 +5,19 @@ import { buildHeroCoreWorld, heroCorePresets } from '../three/worlds/heroCoreWor
 import type { SceneProps } from './types';
 
 export function Slide01Hero({ scene, reducedMotion, reducedGraphics, resetCount, navigate }: SceneProps) {
-  const [bifurcate, setBifurcate] = useState(false);
+  const [engage, setEngage] = useState(false);
 
-  const stageState = useMemo(() => ({ bifurcate }), [bifurcate]);
+  const stageState = useMemo(() => ({ engage }), [engage]);
 
-  const handleAdvancePortfolio = () => {
+  const handleEnterShield = () => {
     if (reducedMotion) {
       navigate(1);
       return;
     }
-    setBifurcate(true);
+    setEngage(true);
     window.setTimeout(() => {
       navigate(1);
-    }, 440);
+    }, 420);
   };
 
   return (
@@ -26,14 +26,14 @@ export function Slide01Hero({ scene, reducedMotion, reducedGraphics, resetCount,
         <LazyStage3D
           builder={buildHeroCoreWorld}
           presets={heroCorePresets}
-          activePresetId={bifurcate ? 'bifurcate' : 'hero'}
+          activePresetId={engage ? 'engage' : 'hero'}
           state={stageState}
           reducedMotion={reducedMotion}
           reducedGraphics={reducedGraphics}
           interactive={true}
           cursorParallax={0.14}
           resetSignal={resetCount}
-          ariaLabel="Composición tridimensional abstracta de JICHOC DEFENSE TECHNOLOGY con núcleo metálico, anillos orbitales y partículas"
+          ariaLabel="Composición tridimensional de radar y núcleo orbital de OSRF SHIELD para JICHOC DEFENSE TECHNOLOGY"
           fallback2D={<FallbackScene2D title={scene.title} subtitle={scene.subtitle ?? ''} />}
         />
       </div>
@@ -57,8 +57,8 @@ export function Slide01Hero({ scene, reducedMotion, reducedGraphics, resetCount,
           </div>
 
           <div style={{ marginTop: 30 }} data-motion="support">
-            <button type="button" className="btn-accent" onClick={handleAdvancePortfolio}>
-              Explorar portafolio →
+            <button type="button" className="btn-accent" onClick={handleEnterShield}>
+              Explorar OSRF SHIELD →
             </button>
           </div>
         </div>

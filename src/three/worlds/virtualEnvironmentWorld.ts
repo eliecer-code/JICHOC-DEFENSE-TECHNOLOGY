@@ -4,10 +4,10 @@ import type { CameraPreset, WorldBuilder } from '../types';
 import { createArchitecturalCompound, createParticleField, setupStudioLighting } from '../shared/builders';
 
 export const virtualEnvPresets: CameraPreset[] = [
-  { id: 'overview', radius: 13.4, theta: 0.56, phi: 1.0, target: [0, 0.55, 0.1] },
-  { id: 'central', radius: 8.2, theta: 0.34, phi: 1.04, target: [-0.2, 0.7, -0.1] },
-  { id: 'corridor', radius: 10.4, theta: -0.68, phi: 1.05, target: [-0.7, 0.5, 0.4] },
-  { id: 'elevated', radius: 14.4, theta: 0.14, phi: 0.52, target: [0, 0.25, 0] },
+  { id: 'overview', radius: 14.6, theta: 0.56, phi: 1.02, target: [0, 0.78, 0.1] },
+  { id: 'central', radius: 8.6, theta: 0.34, phi: 1.04, target: [-0.2, 0.75, -0.1] },
+  { id: 'corridor', radius: 10.8, theta: -0.68, phi: 1.05, target: [-0.7, 0.58, 0.4] },
+  { id: 'elevated', radius: 14.8, theta: 0.14, phi: 0.52, target: [0, 0.3, 0] },
 ];
 
 interface TowerSpec {

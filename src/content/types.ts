@@ -1,14 +1,10 @@
 export type MotionIdentity =
   | 'hero-reveal'
-  | 'portfolio-converge'
   | 'core-radiate'
   | 'shield-map-sync'
   | 'terrain-ascend'
-  | 'stage-morph'
-  | 'cycle-orchestrate'
-  | 'spacetime-unfold'
-  | 'ecosystem-unite'
-  | 'bridge-align'
+  | 'rf-focus'
+  | 'uav-command'
   | 'roadmap-ascend'
   | 'closing-beacon';
 

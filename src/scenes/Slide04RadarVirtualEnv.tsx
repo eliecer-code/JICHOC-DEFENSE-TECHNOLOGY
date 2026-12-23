@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { FallbackScene2D } from '../components/Fallbacks2D';
 import { LazyStage3D } from '../components/LazyStage3D';
-import { virtualEnvStage01Brief, virtualEnvViews } from '../content/portfolioData';
+import { virtualEnvStage01Brief, virtualEnvViews } from '../content/shieldData';
 import { buildVirtualEnvironmentWorld, virtualEnvPresets } from '../three/worlds/virtualEnvironmentWorld';
 import type { SceneProps } from './types';
 
-export function Slide05VirtualEnv({ scene, reducedMotion, reducedGraphics, resetCount }: SceneProps) {
+export function Slide04RadarVirtualEnv({ scene, reducedMotion, reducedGraphics, resetCount }: SceneProps) {
   const [viewId, setViewId] = useState<'overview' | 'central' | 'corridor' | 'elevated'>('overview');
 
   const [lastReset, setLastReset] = useState(resetCount);
@@ -31,7 +31,7 @@ export function Slide05VirtualEnv({ scene, reducedMotion, reducedGraphics, reset
           maxRadius={19}
           cursorParallax={0.05}
           resetSignal={resetCount}
-          ariaLabel="Maqueta tridimensional interactiva de terreno, edificaciones, vías y vegetación en entorno virtual"
+          ariaLabel="Maqueta tridimensional interactiva con tres torres de radar pasivo, ondas expansivas, drones en vuelo y triangulación sobre entorno virtual"
           fallback2D={<FallbackScene2D title={scene.title} subtitle={activeView.label} />}
         />
       </div>
@@ -54,7 +54,7 @@ export function Slide05VirtualEnv({ scene, reducedMotion, reducedGraphics, reset
         </div>
 
         <div className="hud-bar interactive-zone" data-motion="support">
-          <div className="pill-row" role="group" aria-label="Perspectivas arquitectónicas del entorno virtual">
+          <div className="pill-row" role="group" aria-label="Perspectivas del entorno virtual de radar pasivo">
             {virtualEnvViews.map((vw) => (
               <button
                 key={vw.id}

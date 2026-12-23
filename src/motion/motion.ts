@@ -8,7 +8,7 @@ gsap.registerPlugin(Flip);
 export { gsap, Flip };
 
 /**
- * 9 identidades de movimiento diferenciadas (una por lámina).
+ * 8 identidades de movimiento diferenciadas (una por lámina de OSRF SHIELD).
  * Respeta la regla de Emil Kowalski:
  * - Nunca iniciar en scale(0) (mínimo 0.96).
  * - Los saltos directos por teclado usan instant = true (0 ms).
@@ -44,20 +44,6 @@ export function useBlockMotion(
               supports,
               { opacity: 0, y: 10 },
               { opacity: 1, y: 0, duration: 0.42, delay: 0.14, ease: 'power3.out', clearProps: 'transform' },
-            );
-          }
-          break;
-        }
-
-        case 'portfolio-converge': {
-          if (leads.length) {
-            gsap.fromTo(leads, { opacity: 0, y: -12 }, { opacity: 1, y: 0, duration: 0.36, ease: 'power3.out', clearProps: 'transform' });
-          }
-          if (supports.length) {
-            gsap.fromTo(
-              supports,
-              { opacity: 0, y: 16, scale: 0.97 },
-              { opacity: 1, y: 0, scale: 1, duration: 0.42, delay: 0.06, stagger: 0.07, ease: 'power3.out', clearProps: 'transform' },
             );
           }
           break;
@@ -116,7 +102,7 @@ export function useBlockMotion(
           break;
         }
 
-        case 'stage-morph': {
+        case 'rf-focus': {
           if (leads.length) {
             gsap.fromTo(
               leads,
@@ -134,7 +120,7 @@ export function useBlockMotion(
           break;
         }
 
-        case 'cycle-orchestrate': {
+        case 'uav-command': {
           if (leads.length) {
             gsap.fromTo(leads, { opacity: 0, x: 14 }, { opacity: 1, x: 0, duration: 0.36, ease: 'power3.out', clearProps: 'transform' });
           }
@@ -145,36 +131,9 @@ export function useBlockMotion(
               { opacity: 1, y: 0, duration: 0.36, delay: 0.05, stagger: 0.04, ease: 'power3.out', clearProps: 'transform' },
             );
           }
-          if (visuals.length) {
-            gsap.fromTo(
-              visuals,
-              { opacity: 0, scale: 0.97 },
-              { opacity: 1, scale: 1, duration: 0.46, ease: 'power3.out', clearProps: 'transform' },
-            );
-          }
           break;
         }
 
-        case 'spacetime-unfold': {
-          if (leads.length) {
-            gsap.fromTo(
-              leads,
-              { opacity: 0, y: -10, letterSpacing: '0.02em' },
-              { opacity: 1, y: 0, letterSpacing: '-0.028em', duration: 0.44, ease: 'power3.out', clearProps: 'letterSpacing,transform' },
-            );
-          }
-          if (supports.length) {
-            gsap.fromTo(
-              supports,
-              { opacity: 0, y: 10 },
-              { opacity: 1, y: 0, duration: 0.34, delay: 0.08, ease: 'power3.out', clearProps: 'transform' },
-            );
-          }
-          break;
-        }
-
-        case 'ecosystem-unite':
-        case 'bridge-align':
         case 'roadmap-ascend':
         case 'closing-beacon': {
           if (leads.length) {

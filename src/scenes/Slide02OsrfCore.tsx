@@ -1,19 +1,21 @@
 import { useMemo, useState } from 'react';
 import { FallbackScene2D } from '../components/Fallbacks2D';
 import { LazyStage3D } from '../components/LazyStage3D';
-import { osrfCoreFocuses } from '../content/portfolioData';
+import { osrfShieldCoreFocuses } from '../content/shieldData';
 import { buildOsrfCoreWorld, osrfCorePresets } from '../three/worlds/osrfCoreWorld';
 import type { SceneProps } from './types';
 
-export function Slide03OsrfCore({ scene, reducedMotion, reducedGraphics, resetCount, navigate }: SceneProps) {
-  const [focusId, setFocusId] = useState<'core' | 'shield' | 'intelligence'>('core');
+type CoreFocusId = 'core' | 'radar' | 'rf' | 'uav';
+
+export function Slide02OsrfCore({ scene, reducedMotion, reducedGraphics, resetCount, navigate }: SceneProps) {
+  const [focusId, setFocusId] = useState<CoreFocusId>('core');
   const [lastReset, setLastReset] = useState(resetCount);
   if (resetCount !== lastReset) {
     setLastReset(resetCount);
     setFocusId('core');
   }
 
-  const activeFocus = osrfCoreFocuses.find((f) => f.id === focusId) ?? osrfCoreFocuses[0];
+  const activeFocus = osrfShieldCoreFocuses.find((f) => f.id === focusId) ?? osrfShieldCoreFocuses[0];
   const stageState = useMemo(() => ({ focusId }), [focusId]);
 
   return (
@@ -30,12 +32,12 @@ export function Slide03OsrfCore({ scene, reducedMotion, reducedGraphics, resetCo
           cursorParallax={0.1}
           resetSignal={resetCount}
           onSelectObject={(id) => {
-            if (id === 'core' || id === 'shield' || id === 'intelligence') {
+            if (id === 'core' || id === 'radar' || id === 'rf' || id === 'uav') {
               setFocusId(id);
             }
           }}
-          ariaLabel="Composición tridimensional del núcleo tecnológico OSRF + IA conectado a OSRF SHIELD y OSRF INTELLIGENCE"
-          fallback2D={<FallbackScene2D title={scene.title} subtitle="OSRF + IA → OSRF SHIELD · OSRF INTELLIGENCE" />}
+          ariaLabel="Composición tridimensional del núcleo tecnológico OSRF + IA conectado a las tres etapas de OSRF SHIELD: radar pasivo, radiofrecuencia y plataformas UAV"
+          fallback2D={<FallbackScene2D title={scene.title} subtitle="OSRF + IA → Radar pasivo · Radiofrecuencia · UAV" />}
         />
       </div>
 
@@ -46,8 +48,8 @@ export function Slide03OsrfCore({ scene, reducedMotion, reducedGraphics, resetCo
         </div>
 
         <div className="hud-bar interactive-zone" data-motion="support">
-          <div className="pill-row" role="group" aria-label="Enfoque de la arquitectura OSRF + IA">
-            {osrfCoreFocuses.map((item) => (
+          <div className="pill-row" role="group" aria-label="Pilares de OSRF SHIELD articulados desde OSRF + IA">
+            {osrfShieldCoreFocuses.map((item) => (
               <button
                 key={item.id}
                 type="button"
@@ -64,13 +66,13 @@ export function Slide03OsrfCore({ scene, reducedMotion, reducedGraphics, resetCo
             <span className="t-sm t-muted" style={{ flex: 1, minWidth: 220 }}>
               <strong style={{ color: 'var(--fg)' }}>{activeFocus.label}:</strong> {activeFocus.summary}
             </span>
-            {focusId !== 'core' && (
+            {activeFocus.targetSceneIndex !== undefined && activeFocus.ctaLabel && (
               <button
                 type="button"
                 className="btn-accent"
-                onClick={() => navigate(focusId === 'shield' ? 3 : 6)}
+                onClick={() => navigate(activeFocus.targetSceneIndex!)}
               >
-                Ir a {activeFocus.label} →
+                {activeFocus.ctaLabel}
               </button>
             )}
           </div>

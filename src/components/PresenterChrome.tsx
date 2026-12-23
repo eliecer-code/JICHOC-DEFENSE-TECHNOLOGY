@@ -6,28 +6,24 @@ import { Icon } from './SceneChrome';
 export function BottomPerimeter({
   scene,
   total,
-  returnScene,
   notesOpen,
   isFullscreen,
   menuButtonRef,
   onPrev,
   onNext,
   onOpenMenu,
-  onReturnOrigin,
   onToggleNotes,
   onToggleFullscreen,
   onResetScene,
 }: {
   scene: SceneDef;
   total: number;
-  returnScene: number | null;
   notesOpen: boolean;
   isFullscreen: boolean;
   menuButtonRef: React.RefObject<HTMLButtonElement | null>;
   onPrev: () => void;
   onNext: () => void;
   onOpenMenu: () => void;
-  onReturnOrigin: () => void;
   onToggleNotes: () => void;
   onToggleFullscreen: () => void;
   onResetScene: () => void;
@@ -56,14 +52,6 @@ export function BottomPerimeter({
         </div>
 
         <nav className="micro-dock" aria-label="Controles de presentación">
-          {returnScene !== null && (
-            <>
-              <button type="button" className="btn-accent" onClick={onReturnOrigin}>
-                Volver a {scenes[returnScene]?.id}
-              </button>
-              <span className="dock-sep" aria-hidden="true" />
-            </>
-          )}
           <button
             type="button"
             onClick={onPrev}
@@ -214,7 +202,7 @@ export function ChapterDrawer({
           </button>
         </div>
         <span className="t-meta t-muted">
-          ← / → / Espacio avanzar · M índice · T Technology Center · N notas · F pantalla completa · R restablecer
+          ← / → / Espacio avanzar · M índice · N notas · F pantalla completa · R restablecer
         </span>
       </div>
     </dialog>

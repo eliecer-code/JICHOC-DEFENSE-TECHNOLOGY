@@ -5,7 +5,7 @@ import { createParticleField, setupStudioLighting } from '../shared/builders';
 
 export const heroCorePresets: CameraPreset[] = [
   { id: 'hero', radius: 11.4, theta: 0.34, phi: 1.18, target: [-1.15, 0.15, 0] },
-  { id: 'bifurcate', radius: 13.2, theta: 0.0, phi: 1.12, target: [0, 0.15, 0] },
+  { id: 'engage', radius: 8.6, theta: 0.18, phi: 1.12, target: [0.4, 0.15, 0] },
 ];
 
 export const buildHeroCoreWorld: WorldBuilder = (scene, THREE) => {
@@ -15,7 +15,7 @@ export const buildHeroCoreWorld: WorldBuilder = (scene, THREE) => {
   composition.position.set(1.55, 0.15, 0);
   scene.add(composition);
 
-  // Núcleo geométrico metálico facetado
+  // Núcleo geométrico metálico facetado de OSRF SHIELD
   const coreGroup = new THREE.Group();
   const innerMat = new THREE.MeshPhysicalMaterial({
     color: 0x193856,
@@ -67,13 +67,13 @@ export const buildHeroCoreWorld: WorldBuilder = (scene, THREE) => {
     curvedShells.push(shell);
   }
 
-  // Anillos orbitales de precisión
+  // Anillos orbitales de precisión y horizonte radar perimetral
   const rings: THREE_NS.Mesh[] = [];
   const ringSpecs = [
     { r: 2.55, tube: 0.022, rx: 1.08, ry: 0.24, col: 0x83B8D8, op: 0.78 },
     { r: 3.15, tube: 0.016, rx: -0.74, ry: 0.62, col: 0x3185B9, op: 0.58 },
     { r: 3.85, tube: 0.014, rx: 0.38, ry: -0.82, col: 0xA6B4C3, op: 0.38 },
-    { r: 4.55, tube: 0.01, rx: 1.42, ry: 0.12, col: 0x83B8D8, op: 0.28 },
+    { r: 4.55, tube: 0.01, rx: Math.PI / 2, ry: 0, col: 0x83B8D8, op: 0.3 },
   ];
   for (const rs of ringSpecs) {
     const ring = new THREE.Mesh(
@@ -85,100 +85,108 @@ export const buildHeroCoreWorld: WorldBuilder = (scene, THREE) => {
     rings.push(ring);
   }
 
-  // Líneas tridimensionales espaciales y dos satélites que prefiguran los dos productos
-  const twinSatellites: THREE_NS.Group[] = [];
-  for (let k = 0; k < 2; k++) {
-    const dir = k === 0 ? -1 : 1;
-    const curvePts: THREE_NS.Vector3[] = [];
-    for (let i = 0; i <= 80; i++) {
-      const u = (i / 80) * Math.PI * 2;
-      const rad = 3.45 + k * 0.7;
-      curvePts.push(
-        new THREE.Vector3(
-          Math.cos(u) * rad * 1.18,
-          Math.sin(u * 2 + k * 1.5) * 0.65,
-          Math.sin(u) * rad * 0.78,
-        ),
-      );
+  // Arco de barrido radar orbital sutil (identidad OSRF SHIELD)
+  const radarSweep = new THREE.Mesh(
+    new THREE.RingGeometry(1.72, 4.52, 48, 1, 0, Math.PI * 0.32),
+    new THREE.MeshBasicMaterial({
+      color: 0x83B8D8,
+      transparent: true,
+      opacity: 0.16,
+      side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    }),
+  );
+  radarSweep.rotation.x = -Math.PI / 2;
+  radarSweep.position.y = -0.18;
+  composition.add(radarSweep);
+
+  // Tres nodos orbitales de cobertura perimetral a distintas alturas con trazas tenues
+  const orbitNodeSpecs = [
+    { rx: 3.25, rz: 2.55, yBase: 0.65, speed: 0.36, phase: 0.2, color: 0x83B8D8 },
+    { rx: 3.95, rz: 3.1, yBase: -0.42, speed: -0.27, phase: 2.3, color: 0xC8DDF0 },
+    { rx: 4.45, rz: 3.45, yBase: 0.18, speed: 0.22, phase: 4.4, color: 0x3185B9 },
+  ];
+  const nodeGeo = new THREE.OctahedronGeometry(0.18, 0);
+  const nodeRingGeo = new THREE.TorusGeometry(0.32, 0.012, 8, 28);
+  const perimeterNodes: { group: THREE_NS.Group; spec: (typeof orbitNodeSpecs)[number] }[] = [];
+
+  for (const spec of orbitNodeSpecs) {
+    const tracePts: THREE_NS.Vector3[] = [];
+    for (let i = 0; i <= 72; i++) {
+      const u = (i / 72) * Math.PI * 2;
+      tracePts.push(new THREE.Vector3(Math.cos(u) * spec.rx, spec.yBase + Math.sin(u * 2) * 0.16, Math.sin(u) * spec.rz));
     }
-    const lineGeo = new THREE.BufferGeometry().setFromPoints(curvePts);
     composition.add(
       new THREE.Line(
-        lineGeo,
-        new THREE.LineBasicMaterial({
-          color: k === 0 ? 0x83B8D8 : 0x3185B9,
-          transparent: true,
-          opacity: 0.45,
-        }),
+        new THREE.BufferGeometry().setFromPoints(tracePts),
+        new THREE.LineBasicMaterial({ color: spec.color, transparent: true, opacity: 0.3 }),
       ),
     );
 
-    const sat = new THREE.Group();
-    sat.position.set(dir * 2.55, k === 0 ? 0.45 : -0.45, k === 0 ? 0.8 : -0.6);
-    const satMesh = new THREE.Mesh(
-      new THREE.OctahedronGeometry(0.28, 0),
+    const nodeGroup = new THREE.Group();
+    const core = new THREE.Mesh(
+      nodeGeo,
       new THREE.MeshPhysicalMaterial({
-        color: 0x83B8D8,
+        color: spec.color,
         emissive: 0x3185B9,
-        emissiveIntensity: 0.9,
+        emissiveIntensity: 0.85,
         roughness: 0.15,
         metalness: 0.7,
       }),
     );
-    sat.add(satMesh);
-    composition.add(sat);
-    twinSatellites.push(sat);
+    const halo = new THREE.Mesh(
+      nodeRingGeo,
+      new THREE.MeshBasicMaterial({ color: spec.color, transparent: true, opacity: 0.65 }),
+    );
+    halo.rotation.x = Math.PI / 2;
+    nodeGroup.add(core, halo);
+    nodeGroup.position.set(Math.cos(spec.phase) * spec.rx, spec.yBase, Math.sin(spec.phase) * spec.rz);
+    composition.add(nodeGroup);
+    perimeterNodes.push({ group: nodeGroup, spec });
   }
 
   // Partículas ambientales
   const particles = createParticleField(THREE, 260, 2.8, 10.5, 0x83B8D8, 0.15);
   composition.add(particles);
 
-  let bifurcating = false;
+  let engaging = false;
 
   return {
     applyState(state, reduced) {
-      const wantBifurcate = Boolean(state.bifurcate);
-      if (wantBifurcate && !bifurcating) {
-        bifurcating = true;
+      const wantEngage = Boolean(state.engage);
+      if (wantEngage && !engaging) {
+        engaging = true;
         if (reduced) return;
-        gsap.to(composition.position, { x: 0, duration: 0.46, ease: 'power3.inOut' });
-        gsap.to(coreGroup.scale, { x: 0.72, y: 0.72, z: 0.72, duration: 0.46, ease: 'power3.inOut' });
-        gsap.to(twinSatellites[0].position, { x: -3.6, y: 0.2, z: 0, duration: 0.46, ease: 'power3.out' });
-        gsap.to(twinSatellites[1].position, { x: 3.6, y: 0.2, z: 0, duration: 0.46, ease: 'power3.out' });
-        gsap.to(twinSatellites[0].scale, { x: 1.9, y: 1.9, z: 1.9, duration: 0.46, ease: 'power3.out' });
-        gsap.to(twinSatellites[1].scale, { x: 1.9, y: 1.9, z: 1.9, duration: 0.46, ease: 'power3.out' });
+        gsap.to(composition.position, { x: 0, duration: 0.44, ease: 'power3.inOut' });
+        gsap.to(coreGroup.scale, { x: 1.08, y: 1.08, z: 1.08, duration: 0.44, ease: 'power3.out' });
       }
     },
     update(elapsed) {
       coreGroup.rotation.y = elapsed * 0.16;
       coreGroup.rotation.x = Math.sin(elapsed * 0.32) * 0.12;
       outerLattice.rotation.z = -elapsed * 0.1;
+      radarSweep.rotation.z = -elapsed * 0.72;
 
       curvedShells.forEach((sh, i) => {
         sh.rotation.y += (i % 2 === 0 ? 1 : -1) * 0.0024;
       });
       rings.forEach((rg, i) => {
-        rg.rotation.z = elapsed * (i % 2 === 0 ? 0.12 : -0.09);
+        if (i < 3) rg.rotation.z = elapsed * (i % 2 === 0 ? 0.12 : -0.09);
       });
-      if (!bifurcating) {
-        twinSatellites.forEach((sat, idx) => {
-          const a = elapsed * 0.32 + idx * Math.PI;
-          sat.position.set(Math.cos(a) * 2.9, Math.sin(a * 1.5) * 0.65, Math.sin(a) * 2.1);
-          sat.rotation.y = elapsed * 0.8;
-        });
-      }
+      perimeterNodes.forEach(({ group, spec }) => {
+        const a = elapsed * spec.speed + spec.phase;
+        group.position.set(
+          Math.cos(a) * spec.rx,
+          spec.yBase + Math.sin(a * 2) * 0.16,
+          Math.sin(a) * spec.rz,
+        );
+        group.rotation.y = elapsed * 0.9;
+      });
       particles.rotation.y = elapsed * 0.025;
     },
     dispose() {
-      gsap.killTweensOf([
-        composition.position,
-        coreGroup.scale,
-        twinSatellites[0].position,
-        twinSatellites[1].position,
-        twinSatellites[0].scale,
-        twinSatellites[1].scale,
-      ]);
+      gsap.killTweensOf([composition.position, coreGroup.scale]);
     },
   };
 };
